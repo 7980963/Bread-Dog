@@ -1,170 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="wrap_content">
 
-    <TextView
-        android:id="@+id/dialog_text"
-        android:textColor="#ff000000"
-        android:textSize="18sp"
-        android:layout_marginStart="15dip"
-        android:layout_marginTop="15dip"
-        android:layout_marginBottom="15dip"
-        android:layout_marginEnd="15dip"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
-
-    <RelativeLayout
-        android:layout_width="match_parent"
-        android:layout_height="200dip"
-        android:gravity="center" >
-        <ImageView
-            android:layout_width="200dip"
-            android:layout_height="200dip"
-            android:id="@+id/dialog_img"
-            android:contentDescription="@string/navigation_show" />
-    </RelativeLayout>
-
-    <RelativeLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dip"
-        android:layout_marginBottom="3dip">
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/dialog_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="16dp"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="18sp" />
+
+        <ImageView
+            android:id="@+id/dialog_img"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no" />
+
         <LinearLayout
-            android:layout_width="60dp"
-            android:layout_height="60dp"
-            android:orientation="vertical"
-            android:id="@+id/dialog_qq"
-            android:layout_alignParentEnd="true"
-            android:layout_marginEnd="0dip"
-            android:background="@drawable/ripple">
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="4dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/dialog_save"
+                style="@style/PreviewAction"
+                android:contentDescription="@string/str_save">
+
                 <ImageView
-                    android:layout_width="25dp"
-                    android:layout_height="25dp"
-                    android:scaleType="fitCenter"
-                    android:layout_marginTop="11dp"
-                    android:src="@drawable/ic_qq"
-                    android:layout_gravity="top|center"
-                    android:text="@string/str_qq"
-                    android:contentDescription="@string/str_qq" />
+                    style="@style/PreviewActionIcon"
+                    android:src="@drawable/ic_save" />
+
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/str_qq"
-                    android:layout_gravity="bottom|center"
-                    android:layout_marginTop="3dp"
-                    android:textColor="@color/ripple_color"
-                    android:textSize="12sp"/>
-        </LinearLayout>
+                    style="@style/PreviewActionLabel"
+                    android:text="@string/str_save" />
+            </LinearLayout>
 
+            <LinearLayout
+                android:id="@+id/dialog_share"
+                style="@style/PreviewAction"
+                android:contentDescription="@string/str_share">
 
-        <LinearLayout
-            android:layout_width="60dp"
-            android:layout_height="60dp"
-            android:orientation="vertical"
-            android:id="@+id/dialog_wechat"
-            android:layout_alignParentEnd="true"
-            android:layout_marginEnd="60dip"
-            android:background="@drawable/ripple">
-            <ImageView
-                android:layout_width="25dp"
-                android:layout_height="25dp"
-                android:scaleType="fitCenter"
-                android:layout_marginTop="11dp"
-                android:src="@drawable/ic_wechat"
-                android:layout_gravity="top|center"
-                android:text="@string/str_wechat"
-                android:contentDescription="@string/str_wechat" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/str_wechat"
-                android:layout_gravity="bottom|center"
-                android:layout_marginTop="3dp"
-                android:textColor="@color/ripple_color"
-                android:textSize="12sp"/>
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="60dp"
-            android:layout_height="60dp"
-            android:orientation="vertical"
-            android:id="@+id/dialog_tim"
-            android:layout_alignParentEnd="true"
-            android:layout_marginEnd="120dip"
-            android:background="@drawable/ripple">
-            <ImageView
-                android:layout_width="25dp"
-                android:layout_height="25dp"
-                android:scaleType="fitCenter"
-                android:layout_marginTop="11dp"
-                android:src="@drawable/ic_tim"
-                android:layout_gravity="top|center"
-                android:text="@string/str_tim"
-                android:contentDescription="@string/str_tim" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/str_tim"
-                android:layout_gravity="bottom|center"
-                android:layout_marginTop="3dp"
-                android:textColor="@color/ripple_color"
-                android:textSize="12sp"/>
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="60dp"
-            android:layout_height="60dp"
-            android:orientation="vertical"
-            android:id="@+id/dialog_share"
-            android:layout_alignParentEnd="true"
-            android:layout_marginEnd="180dip"
-            android:background="@drawable/ripple">
-            <ImageView
-                android:layout_width="25dp"
-                android:layout_height="25dp"
-                android:scaleType="fitCenter"
-                android:layout_marginTop="11dp"
-                android:src="@drawable/ic_share"
-                android:layout_gravity="top|center"
-                android:text="@string/str_share"
-                android:contentDescription="@string/str_share" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/str_share"
-                android:layout_gravity="bottom|center"
-                android:layout_marginTop="3dp"
-                android:textColor="@color/ripple_color"
-                android:textSize="12sp"/>
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="60dp"
-            android:layout_height="60dp"
-            android:orientation="vertical"
-            android:id="@+id/dialog_save"
-            android:layout_alignParentStart="true"
-            android:layout_marginStart="0dip"
-            android:background="@drawable/ripple">
-            <ImageView
-                android:layout_width="25dp"
-                android:layout_height="25dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_save"
-                android:layout_marginTop="11dp"
-                android:layout_gravity="top|center"
-                android:text="@string/str_save"
-                android:contentDescription="@string/str_save" />
+                <ImageView
+                    style="@style/PreviewActionIcon"
+                    android:src="@drawable/ic_share" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom|center"
-                android:layout_marginTop="3dp"
-                android:text="@string/str_save"
-                android:textColor="@color/ripple_color"
-                android:textSize="12sp" />
+                <TextView
+                    style="@style/PreviewActionLabel"
+                    android:text="@string/str_share" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/dialog_tim"
+                style="@style/PreviewAction"
+                android:contentDescription="@string/str_tim">
+
+                <ImageView
+                    style="@style/PreviewActionIcon"
+                    android:src="@drawable/ic_tim" />
+
+                <TextView
+                    style="@style/PreviewActionLabel"
+                    android:text="@string/str_tim" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/dialog_wechat"
+                style="@style/PreviewAction"
+                android:contentDescription="@string/str_wechat">
+
+                <ImageView
+                    style="@style/PreviewActionIcon"
+                    android:src="@drawable/ic_wechat" />
+
+                <TextView
+                    style="@style/PreviewActionLabel"
+                    android:text="@string/str_wechat" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/dialog_qq"
+                style="@style/PreviewAction"
+                android:contentDescription="@string/str_qq">
+
+                <ImageView
+                    style="@style/PreviewActionIcon"
+                    android:src="@drawable/ic_qq" />
+
+                <TextView
+                    style="@style/PreviewActionLabel"
+                    android:text="@string/str_qq" />
+            </LinearLayout>
         </LinearLayout>
-
-    </RelativeLayout>
-
-</LinearLayout>
+    </LinearLayout>
+</ScrollView>
