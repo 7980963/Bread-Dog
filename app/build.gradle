@@ -45,8 +45,8 @@ android {
         minSdk = 26
         //noinspection OldTargetApi
         targetSdk = 33
-        versionCode = 23
-        versionName = "V3.0.20"
+        versionCode = 24
+        versionName = "V3.0.21"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

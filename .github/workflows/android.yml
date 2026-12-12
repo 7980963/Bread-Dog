@@ -25,7 +25,14 @@ jobs:
       - name: Install Android SDK packages
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0"'
       - name: Build from the sample pack and run checks
+        shell: bash
         run: |
-          bash ./gradlew --no-daemon --stacktrace --warning-mode fail -PverifyPacks \
+          bash ./gradlew --no-daemon --console=plain --warning-mode all -PverifyPacks \
             :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest \
-            :app:lintDebug :app:assembleRelease
+            :app:lintDebug :app:assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+
+          # AGP 9.5.3 calls setVisible on Gradle 9.9.4. Keep other deprecations fatal.
+          if grep -Ei 'deprecated|removed in Gradle' "$RUNNER_TEMP/gradle.log" |
+              grep -vE '^The Configuration\.setVisible\(boolean\) method has been deprecated\.'; then
+            exit 1
+          fi
