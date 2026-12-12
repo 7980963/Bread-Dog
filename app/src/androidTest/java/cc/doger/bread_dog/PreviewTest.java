@@ -1,9 +1,11 @@
 package cc.doger.bread_dog;
 
+import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ScrollView;
+import android.widget.TextView;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -14,6 +16,30 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public class PreviewTest {
+    @Test public void gridImagesStaySquareAndLeaveRoomForTwoLines() {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            scenario.onActivity(activity -> {
+                View item = LayoutInflater.from(activity).inflate(R.layout.navigation_item, null);
+                SquareImageView image = item.findViewById(R.id.item_img);
+                image.setImageBitmap(Bitmap.createBitmap(40, 10, Bitmap.Config.ARGB_8888));
+                TextView label = item.findViewById(R.id.item_text);
+                label.setText("A\nB");
+                float density = activity.getResources().getDisplayMetrics().density;
+                for (int dp : new int[]{84, 160}) {
+                    int width = Math.round(dp * density);
+                    item.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+                    item.layout(0, 0, width, item.getMeasuredHeight());
+                    assertEquals(width - item.getPaddingLeft() - item.getPaddingRight(), image.getWidth());
+                    assertEquals(image.getWidth(), image.getHeight());
+                    assertTrue(label.getTop() >= image.getBottom());
+                    assertTrue(label.getBottom() <= item.getHeight());
+                    assertEquals(2, label.getLineCount());
+                }
+            });
+        }
+    }
+
     @Test public void actionsFitBelowThreeHundredDpAndShortWindowsCanScroll() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             scenario.onActivity(activity -> {
