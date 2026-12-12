@@ -81,7 +81,8 @@ public class Adapter extends RecyclerView.Adapter<Adapter.ViewHolder> {
         String label = PackFiles.imageLabel(file);
         holder.label.setText(label);
         holder.image.setContentDescription(label);
-        Glide.with(holder.image).load(file).fitCenter()
+        // Keep the grid still. The preview loads the original animated drawable.
+        Glide.with(holder.image).asBitmap().load(file).fitCenter()
                 .placeholder(R.drawable.ic_launcher).error(R.drawable.ic_launcher).into(holder.image);
     }
 
