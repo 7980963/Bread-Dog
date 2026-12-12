@@ -14,13 +14,13 @@ import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.view.WindowCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.snackbar.Snackbar;
-import com.gyf.immersionbar.ImmersionBar;
 
 import java.io.File;
 import java.io.IOException;
@@ -59,8 +59,7 @@ public class MainActivity extends AppCompatActivity implements ButtonGenerator.I
         statusText = findViewById(R.id.status_text);
         retryButton = findViewById(R.id.retry_button);
 
-        ImmersionBar.with(this).transparentStatusBar().statusBarColor(R.color.colorPrimary)
-                .navigationBarColor(R.color.white).init();
+        WindowCompat.getInsetsController(getWindow(), drawer).setAppearanceLightNavigationBars(true);
         setSupportActionBar(toolbar);
         ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
                 this, drawer, toolbar, R.string.open_drawer, R.string.close_drawer);
