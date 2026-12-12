@@ -26,9 +26,17 @@
    序号即为前面的压缩包序号，与前文的压缩包一一对应，支持常见的图片文件。缩略图可选，缺少时使用应用图标。
 5. 编译项目，程序会自动根据前文所提到的文件自动生成表情包目录。
 
+## 选择打包范围
+
+默认打包全部正式表情包。有其他有效包时自动排除 `00_Sample.zip`。只打包部分素材时，传入以逗号分隔的两位序号。下例选择 01 和 02，指定不存在的序号会中止构建。此选项仅影响 APK 内容，源文件保持原位。
+
+```powershell
+.\gradlew.bat :app:assembleDebug "-PbreadDogPacks=01,02"
+```
+
 ## 开发与验证
 
-使用 JDK 17、Android SDK 34 和项目自带的 Gradle Wrapper。仓库包含由现有应用图标打包的 `00_Sample.zip`，可以直接启动；制作自己的版本时可删除示例包。没有 ZIP 时显示空状态，不再依赖特定名称的素材。
+使用 JDK 17、Android SDK 34 和项目自带的 Gradle Wrapper。仓库包含由现有应用图标打包的 `00_Sample.zip`，可以直接启动。没有 ZIP 时显示空状态，不再依赖特定名称的素材。
 
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug :app:lintDebug

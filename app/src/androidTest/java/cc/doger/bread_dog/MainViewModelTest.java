@@ -101,6 +101,7 @@ public class MainViewModelTest {
         Application app = ApplicationProvider.getApplicationContext();
         AtomicReference<MainViewModel> model = new AtomicReference<>();
         CountDownLatch loaded = new CountDownLatch(1);
+        String firstPack = PackFiles.packs(app.getAssets().list("")).get(0);
         CountDownLatch failed = new CountDownLatch(1);
         AtomicReference<MainViewModel.LoadState> success = new AtomicReference<>();
         AtomicReference<MainViewModel.LoadState> failure = new AtomicReference<>();
@@ -116,14 +117,14 @@ public class MainViewModelTest {
                         failed.countDown();
                     }
                 });
-                model.get().loadPack("00_Sample.zip");
+                model.get().loadPack(firstPack);
             });
             assertTrue(loaded.await(10, TimeUnit.SECONDS));
             onMain(() -> model.get().loadPack("99_missing.zip"));
             assertTrue(failed.await(10, TimeUnit.SECONDS));
             assertFalse(failure.get().loading);
             assertEquals(success.get().files, failure.get().files);
-            assertEquals("00_Sample.zip", failure.get().selectedPack);
+            assertEquals(firstPack, failure.get().selectedPack);
             assertTrue(failure.get().files.get(0).isFile());
         } finally {
             onMain(() -> model.get().onCleared());

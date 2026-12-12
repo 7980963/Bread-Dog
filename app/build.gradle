@@ -2,7 +2,27 @@ plugins {
     id 'com.android.application'
 }
 
+// Filter at packaging time. Never move or rename the original offline assets.
+def allPacks = (file('src/main/assets').listFiles() ?: []).findAll {
+    it.isFile() && it.name ==~ /(?i)[0-9]{2}_.+\.zip/
+}.collect { it.name }
+def selection = providers.gradleProperty('breadDogPacks').orNull
+def excludedPacks = []
+if (selection != null) {
+    def selected = selection.split(',', -1).collect { it.trim() }.toSet()
+    def available = allPacks.collect { it.take(2) }.toSet()
+    if (!available.containsAll(selected)) {
+        throw new GradleException("Unknown pack IDs ${selected - available}. Available IDs ${available.sort()}")
+    }
+    excludedPacks = allPacks.findAll { !selected.contains(it.take(2)) }
+} else if (allPacks.any { it != '00_Sample.zip' }) {
+    excludedPacks = ['00_Sample.zip']
+}
+
 android {
+    androidResources {
+        ignoreAssetsPatterns.addAll(excludedPacks)
+    }
     compileSdk 34
     buildFeatures {
         buildConfig true
@@ -12,8 +32,8 @@ android {
         minSdkVersion 26
         //noinspection OldTargetApi
         targetSdk 33
-        versionCode 17
-        versionName "V3.0.14"
+        versionCode 18
+        versionName "V3.0.15"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
