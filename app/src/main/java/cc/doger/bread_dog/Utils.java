@@ -1,5 +1,6 @@
 package cc.doger.bread_dog;
 
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
@@ -32,6 +33,18 @@ public final class Utils {
         }
     }
 
+    static void send(Context context, Intent intent) {
+        if (intent.getPackage() != null) {
+            try {
+                context.startActivity(intent);
+                return;
+            } catch (ActivityNotFoundException | SecurityException unavailable) {
+                intent = new Intent(intent).setPackage(null);
+            }
+        }
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.str_share)));
+    }
+
     public static void share(Context context, File file, int type) {
         try {
             Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".FileProvider", file);
@@ -40,7 +53,7 @@ public final class Utils {
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     .setType(mime == null ? "image/*" : mime)
                     .putExtra(Intent.EXTRA_STREAM, uri);
-            intent.setClipData(ClipData.newRawUri(file.getName(), uri));
+            intent.setClipData(ClipData.newUri(context.getContentResolver(), file.getName(), uri));
             switch (type) {
                 case 1:
                     intent.setPackage("com.tencent.mobileqq");
@@ -55,11 +68,7 @@ public final class Utils {
                     break;
             }
             PackCache.shared(file);
-            if (type == 0) {
-                context.startActivity(Intent.createChooser(intent, context.getString(R.string.str_share)));
-            } else {
-                context.startActivity(intent);
-            }
+            send(context, intent);
         } catch (RuntimeException e) {
             Toast.makeText(context, R.string.share_failed, Toast.LENGTH_LONG).show();
         }
