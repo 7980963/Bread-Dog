@@ -1,62 +1,51 @@
 # 面包狗表情包
 
-这个项目是基于[酷安表情包](https://github.com/gddhy/coolapk-emotion)进行了大量的代码重构，，功能比原版软件强大很多。
+[![Android](https://github.com/7980963/Bread-Dog/actions/workflows/android.yml/badge.svg)](https://github.com/7980963/Bread-Dog/actions/workflows/android.yml)
 
-可用作模板打包成其他表情包软件，也鼓励对本软件的二次开发，本项目使用GPL3.0开源软件协议。
+一款基于[酷安表情包](https://github.com/gddhy/coolapk-emotion)改造的离线 Android 表情包应用，支持 Android 8.0 及以上。可作为制作其他表情包应用的模板，项目按 [GPL-3.0](LICENSE) 开源。
 
-## 如何快速制作属于自己的表情包软件
+列表默认显示静态首帧。侧栏「设置」可以开启列表动图，选择会保留。点按图片预览动图、分享或保存原文件。若指定分享应用不可用，会打开系统分享面板。
 
-1. 下载项目源码，可通过GitHub的下载压缩包功能或者使用git命令
+## 快速构建
 
-   ```
-   git clone https://github.com/7980963/Bread-Dog
-   ```
-2. 下载[Android Studio](https://developer.android.google.cn/studio/)，搭建好安卓开发环境
-3. 项目中的app/src/main/assets为表情包存放目录，将你像要的表情包以.zip压缩包形式打包存放，表情包支持常用图片格式，长宽比最好为1：1，表情包的图片名会自动显示在图片下方（不会显示扩展名），压缩包命名格式为
+准备 JDK 17、Android SDK Platform 34 和 Build-Tools 33.0.1。使用 Android Studio 打开项目或在 PowerShell 运行以下命令。
 
-   ```
-   序号_表情包名称.zip
-   ```
-   其中序号为一个两位数数字。例如 `01_小二柴.zip`。序号不足两位请用 0 补齐；支持 ZIP 内的子目录，不支持 RAR、tar.gz。支持 PNG、JPEG、GIF、WebP、BMP，其他文件不会进入列表。单个表情包解压总大小上限为 384 MiB，条目数上限为 10000。
-4. 项目中的app/src/main/res/mipmap为表情包的缩略图存放目录，即在表情包列表中显示的缩略图文件，命名格式为
+```powershell
+git clone https://github.com/7980963/Bread-Dog
+cd Bread-Dog
+.\gradlew.bat :app:assembleDebug
+```
 
-   ```
-   image序号.gif
-   ```
-   序号即为前面的压缩包序号，与前文的压缩包一一对应，支持常见的图片文件。缩略图可选，缺少时使用应用图标。
-5. 编译项目，程序会自动根据前文所提到的文件自动生成表情包目录。
+生成的 APK 在 `app/build/outputs/apk/debug/`。仓库只带一个由应用图标制作的示例 `00_Sample.zip`。完整素材和缩略图由制作者在本地提供。
 
-## 选择打包范围
+## 制作自己的包
 
-默认打包全部正式表情包。有其他有效包时自动排除 `00_Sample.zip`。只打包部分素材时，传入以逗号分隔的两位序号。下例选择 01 和 02，指定不存在的序号会中止构建。此选项仅影响 APK 内容，源文件保持原位。
+1. 将 ZIP 放入 `app/src/main/assets/`。用两位序号、下划线和名称命名，例如 `01_小二柴.zip`。名称可以含下划线，包内可以包含子目录，推荐使用 UTF-8 文件名。
+2. 支持 PNG、JPEG、GIF、WebP 和 BMP，按文件名自动生成标签。单个包解压后的总大小上限为 384 MiB，最多 10,000 个条目。不要放入空的图片文件。
+3. 可在 `app/src/main/res/mipmap/` 放入配套缩略图，例如 `image01.gif` 或 `image01.png`。同一序号使用一张缩略图，缺图时显示应用图标。
+4. 构建后从侧栏选择表情包。默认包含全部正式包。有其他有效包时自动排除示例包。没有包时会显示空状态。
+
+只打包部分素材时，在构建命令中传入以逗号分隔的两位序号。下例要求本地已有 01 和 02 两个包。不存在的序号会使构建失败，源文件不会改变。
 
 ```powershell
 .\gradlew.bat :app:assembleDebug "-PbreadDogPacks=01,02"
 ```
 
-## 发布前核对本地素材
+已解压的图片按包缓存，默认预算为 512 MiB。清理优先淘汰最久未使用的包。浏览、导出或最近一小时分享的图片受保护，实际占用可能暂时超过预算。系统清理部分文件后，重新打开该包会校验并重建缓存。
+
+## 验证和发布
+
+推送到 main 或向 main 提交拉取请求时，GitHub Actions 会用仓库里的示例包运行单测、Lint，编译 Debug、测试 APK 和未签名 Release。也可以在本地执行对应检查。
 
 ```powershell
+.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug :app:assembleRelease
 .\gradlew.bat :app:testDebugUnitTest -PverifyPacks
 ```
 
-这个检查遍历 `app/src/main/assets` 下所有符合命名规则的 ZIP，包括本地未提交的素材。测试逐包解压、生成目录、重读缓存并逐字节核对输出。每个包检查完后清理临时副本。没有指定 `-PverifyPacks` 时，普通单测不解压本地素材。
+第二条命令遍历 `app/src/main/assets` 下的所有命名合规的 ZIP，包括本地未提交的素材。测试逐包解压、生成索引、重读缓存并逐字节核对输出。每个包检查完后清理临时副本。普通单测不解压这些本地素材。
 
-## 开发与验证
+连接测试设备或启动模拟器后，运行 `.\gradlew.bat :app:connectedDebugAndroidTest`。设备测试覆盖页面重建、导出队列、失败时保留旧列表、网格刷新、动图设置、窄屏弹窗和分享回退。
 
-使用 JDK 17、Android SDK 34 和项目自带的 Gradle Wrapper。仓库包含由现有应用图标打包的 `00_Sample.zip`，可以直接启动。没有 ZIP 时显示空状态，不再依赖特定名称的素材。
+发布前请在设备上验证大包切换、低存储、旋转屏幕、取消保存、后台恢复和导出文件内容，并分别测试微信、QQ、TIM 的预览和接收。旧版本曾观察到微信预览空白，仍需在目标客户端复测。
 
-```powershell
-.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
-.\gradlew.bat :app:connectedDebugAndroidTest
-```
-
-第二条命令需要连接 Android 设备或启动模拟器。测试覆盖文件过滤、中文文件名、路径穿越、损坏压缩包、导出流失败，以及页面重建与导出状态恢复。
-
-发布构建不再使用 debug 密钥。通过 Android Studio 的 Generate Signed Bundle / APK 配置自己的发布密钥，并妥善保管；不要把密钥或密码提交到仓库。
-
-手工回归：切换多个表情包、加载时旋转屏幕、损坏包失败后重试、打开保存位置选择器后旋转或后台回收应用、取消保存，以及 QQ/微信/TIM 未安装时的分享提示。微信预览仍需在目标应用中验证。
-
-   ## 已知Bug
-
-   分享到微信的预览界面为空白，原因未知，不影响实际使用
+版本名采用 `VX.X.X`，同步递增 `versionCode`。Git 提交第一行仅写版本号，空一行后写改动说明。正式 APK 请通过 Android Studio 使用与已发布版本兼容的发布签名生成，并验证覆盖安装。
