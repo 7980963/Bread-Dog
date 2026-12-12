@@ -99,6 +99,9 @@ public class MainViewModelTest {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             scenario.onActivity(activity -> {
                 MainViewModel model = new androidx.lifecycle.ViewModelProvider(activity).get(MainViewModel.class);
+                android.widget.TextView version = activity.findViewById(R.id.iv_version);
+                assertEquals(BuildConfig.VERSION_NAME, version.getText().toString().split("\n")[0]);
+                assertTrue(BuildConfig.VERSION_NAME.matches("V[0-9]+\\.[0-9]+\\.[0-9]+"));
                 retained.set(model);
                 model.getLoadState().observe(activity, state -> {
                     if (!state.loading && !state.files.isEmpty()) {

@@ -11,7 +11,7 @@
     <string name="settings_unavailable">设置暂未开放</string>
     <string name="open_drawer">打开表情包列表</string>
     <string name="close_drawer">关闭表情包列表</string>
-    <string name="app_version">Version %1$s %2$s</string>
+    <string name="app_version">%1$s\n%2$s</string>
     <string name="app_version_debug">(Debug)</string>
     <string name="app_version_release">(Release)</string>
     <string name="str_setting">设置</string>
