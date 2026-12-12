@@ -18,6 +18,8 @@ import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -57,6 +59,41 @@ public class MainViewModelTest {
         } finally {
             onMain(() -> model.get().onCleared());
             PackFiles.deleteTree(directory);
+        }
+    }
+
+    @Test public void leavingScreenDoesNotAbandonAnAcceptedExport() throws Exception {
+        Application app = ApplicationProvider.getApplicationContext();
+        File dir = new File(app.getCacheDir(), "img/queued-export");
+        PackFiles.ensureDirectory(dir);
+        File original = new File(dir, "source.gif");
+        File target = new File(dir, "saved.gif");
+        byte[] data = {11, 22, 33};
+        Files.write(original.toPath(), data);
+        Uri uri = Uri.fromFile(target);
+        ExecutorService exports = Executors.newSingleThreadExecutor();
+        CountDownLatch release = new CountDownLatch(1);
+        exports.execute(() -> {
+            try {
+                release.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        try {
+            onMain(() -> {
+                MainViewModel model = new MainViewModel(app, new SavedStateHandle(), exports);
+                model.beginExport(original);
+                model.finishExport(uri);
+                model.onCleared();
+            });
+            release.countDown();
+            assertTrue(exports.awaitTermination(10, TimeUnit.SECONDS));
+            assertArrayEquals(data, Files.readAllBytes(target.toPath()));
+        } finally {
+            release.countDown();
+            exports.shutdownNow();
+            PackFiles.deleteTree(dir);
         }
     }
 

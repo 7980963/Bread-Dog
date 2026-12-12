@@ -25,13 +25,19 @@ public class MainViewModel extends AndroidViewModel {
     private final SavedStateHandle savedState;
     private final EmoticonRepository repository;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final ExecutorService exports;
     private final Handler mainThread = new Handler(Looper.getMainLooper());
     private final MutableLiveData<LoadState> loadState = new MutableLiveData<>();
     private final MutableLiveData<Integer> saveMessage = new MutableLiveData<>();
     private volatile boolean cleared;
 
     public MainViewModel(@NonNull Application application, SavedStateHandle savedState) {
+        this(application, savedState, Executors.newSingleThreadExecutor());
+    }
+
+    MainViewModel(Application application, SavedStateHandle savedState, ExecutorService exports) {
         super(application);
+        this.exports = exports;
         this.savedState = savedState;
         repository = new EmoticonRepository(application);
     }
@@ -97,7 +103,7 @@ public class MainViewModel extends AndroidViewModel {
             saveMessage.setValue(R.string.save_failed);
             return;
         }
-        executor.execute(() -> {
+        exports.execute(() -> {
             int message;
             try {
                 Utils.saveToUri(getApplication(), new File(path), destination);
@@ -116,6 +122,8 @@ public class MainViewModel extends AndroidViewModel {
     protected void onCleared() {
         cleared = true;
         executor.shutdownNow();
+        // An accepted save owns its destination even when the Activity finishes.
+        exports.shutdown();
         mainThread.removeCallbacksAndMessages(null);
         super.onCleared();
     }
