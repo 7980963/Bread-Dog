@@ -37,8 +37,9 @@ final class EmoticonRepository {
 
         File staging = Files.createTempDirectory(root.toPath(), "unpack-").toFile();
         try {
+            long budget = PackFiles.extractionBudget(staging.getUsableSpace());
             try (InputStream input = context.getAssets().open(assetName)) {
-                PackFiles.extract(input, staging);
+                PackFiles.extract(input, staging, budget);
             }
             List<File> published = PackIndex.write(staging, destination);
             PackFiles.deleteTree(destination);

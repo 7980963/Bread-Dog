@@ -99,6 +99,16 @@ public class PackFilesTest {
         assertTrue(new File(tooSmall, "image.gif").length() <= 4095);
     }
 
+    @Test public void diskBudgetLeavesRoomAndDistinguishesLowSpace() throws Exception {
+        assertThrows(PackFiles.StorageFullException.class, () -> PackFiles.extractionBudget(0));
+        assertEquals(PackFiles.MAX_BYTES, PackFiles.extractionBudget(Long.MAX_VALUE));
+        assertEquals(1024, PackFiles.extractionBudget(8 * 1024 * 1024 + 1024));
+        File folder = temporary.newFolder();
+        byte[] zip = zip("a.gif", new byte[2048]);
+        assertThrows(PackFiles.StorageFullException.class, () ->
+                PackFiles.extract(new ByteArrayInputStream(zip), folder, 1024));
+    }
+
     @Test public void copyUsesBoundedBuffer() throws Exception {
         byte[] data = new byte[2 * 1024 * 1024];
         ByteArrayInputStream input = new ByteArrayInputStream(data) {

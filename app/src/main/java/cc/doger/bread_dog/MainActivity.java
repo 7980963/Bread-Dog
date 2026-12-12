@@ -131,7 +131,7 @@ public class MainActivity extends AppCompatActivity implements ButtonGenerator.I
         findViewById(R.id.loading_indicator).setVisibility(state.loading ? View.VISIBLE : View.INVISIBLE);
         recyclerView.setVisibility(state.files.isEmpty() ? View.GONE : View.VISIBLE);
         statusView.setVisibility(state.files.isEmpty() ? View.VISIBLE : View.GONE);
-        statusText.setText(state.loading ? R.string.loading_text : R.string.load_failed);
+        statusText.setText(state.failed ? state.errorMessage : R.string.loading_text);
         retryButton.setVisibility(state.failed ? View.VISIBLE : View.GONE);
         retryButton.setOnClickListener(view -> model.loadPack(state.requestedPack));
         if (errorSnackbar != null) {
@@ -139,7 +139,7 @@ public class MainActivity extends AppCompatActivity implements ButtonGenerator.I
             errorSnackbar = null;
         }
         if (state.failed && !state.files.isEmpty()) {
-            errorSnackbar = Snackbar.make(recyclerView, R.string.load_failed, Snackbar.LENGTH_INDEFINITE)
+            errorSnackbar = Snackbar.make(recyclerView, state.errorMessage, Snackbar.LENGTH_INDEFINITE)
                     .setAction(R.string.retry, view -> model.loadPack(state.requestedPack));
             errorSnackbar.show();
         }

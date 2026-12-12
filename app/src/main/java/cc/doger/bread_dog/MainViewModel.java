@@ -59,21 +59,23 @@ public class MainViewModel extends AndroidViewModel {
         }
         List<File> previousFiles = previous == null ? Collections.emptyList() : previous.files;
         String previousPack = previous == null ? null : previous.selectedPack;
-        loadState.setValue(new LoadState(previousFiles, previousPack, pack, true, false));
+        loadState.setValue(new LoadState(previousFiles, previousPack, pack, true, 0));
         executor.execute(() -> {
             try {
                 List<File> files = Collections.unmodifiableList(repository.load(pack));
                 mainThread.post(() -> {
                     if (!cleared) {
                         savedState.set(SELECTED_PACK, pack);
-                        loadState.setValue(new LoadState(files, pack, pack, false, false));
+                        loadState.setValue(new LoadState(files, pack, pack, false, 0));
                     }
                 });
             } catch (IOException | RuntimeException e) {
                 Log.e("BreadDog", "Cannot load pack: " + pack, e);
                 mainThread.post(() -> {
                     if (!cleared) {
-                        loadState.setValue(new LoadState(previousFiles, previousPack, pack, false, true));
+                        int message = e instanceof PackFiles.StorageFullException
+                                ? R.string.storage_full : R.string.load_failed;
+                        loadState.setValue(new LoadState(previousFiles, previousPack, pack, false, message));
                     }
                 });
             }
@@ -124,13 +126,15 @@ public class MainViewModel extends AndroidViewModel {
         final String requestedPack;
         final boolean loading;
         final boolean failed;
+        final int errorMessage;
 
-        LoadState(List<File> files, String selectedPack, String requestedPack, boolean loading, boolean failed) {
+        LoadState(List<File> files, String selectedPack, String requestedPack, boolean loading, int errorMessage) {
             this.files = files;
             this.selectedPack = selectedPack;
             this.requestedPack = requestedPack;
             this.loading = loading;
-            this.failed = failed;
+            this.errorMessage = errorMessage;
+            this.failed = errorMessage != 0;
         }
     }
 }

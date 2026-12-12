@@ -21,7 +21,23 @@ final class PackFiles {
     static final long MAX_BYTES = 384L * 1024 * 1024;
     static final int MAX_ENTRIES = 10000;
 
+    private static final long RESERVED_BYTES = 8L * 1024 * 1024;
+
     private PackFiles() {}
+
+    static final class StorageFullException extends IOException {
+        StorageFullException() { super("Insufficient space for image cache"); }
+    }
+
+    static long extractionBudget(long available) throws StorageFullException {
+        if (available <= RESERVED_BYTES) throw new StorageFullException();
+        return Math.min(MAX_BYTES, available - RESERVED_BYTES);
+    }
+
+    private static void checkSize(long bytes, long budget) throws IOException {
+        if (bytes > MAX_BYTES) throw new IOException("Archive exceeds extraction limit");
+        if (bytes > budget) throw new StorageFullException();
+    }
 
     static List<String> packs(String[] assets) {
         List<String> result = new ArrayList<>();
@@ -108,15 +124,16 @@ final class PackFiles {
                     ensureDirectory(target);
                     continue;
                 }
+                if (entry.getSize() > 0) {
+                    checkSize(total + entry.getSize(), byteLimit);
+                }
                 ensureDirectory(target.getParentFile());
                 try (OutputStream output = new FileOutputStream(target)) {
                     int count;
                     while ((count = zip.read(buffer)) != -1) {
                         checkInterrupted();
                         total += count;
-                        if (total > byteLimit) {
-                            throw new IOException("Archive exceeds extraction limit");
-                        }
+                        checkSize(total, byteLimit);
                         output.write(buffer, 0, count);
                     }
                 }
