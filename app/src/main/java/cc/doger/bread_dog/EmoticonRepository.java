@@ -2,6 +2,7 @@ package cc.doger.bread_dog;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.os.StatFs;
 
 import java.io.File;
 import java.io.IOException;
@@ -40,7 +41,9 @@ final class EmoticonRepository {
 
         File staging = Files.createTempDirectory(root.toPath(), "unpack-").toFile();
         try {
-            long budget = PackFiles.extractionBudget(staging.getUsableSpace());
+            // Only count free blocks. Reclaimable cache may include a pack still in use.
+            long available = new StatFs(staging.getPath()).getAvailableBytes();
+            long budget = PackFiles.extractionBudget(available);
             try (InputStream input = context.getAssets().open(assetName)) {
                 PackFiles.extract(input, staging, budget);
             }

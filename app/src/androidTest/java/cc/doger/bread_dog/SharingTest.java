@@ -5,6 +5,7 @@ import android.content.ContextWrapper;
 import android.content.Intent;
 import android.net.Uri;
 
+import androidx.core.content.IntentCompat;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
@@ -34,11 +35,11 @@ public class SharingTest {
         assertEquals(2, launches.size());
         assertEquals("com.tencent.mm", launches.get(0).getPackage());
         assertEquals(Intent.ACTION_CHOOSER, launches.get(1).getAction());
-        Intent fallback = launches.get(1).getParcelableExtra(Intent.EXTRA_INTENT);
+        Intent fallback = IntentCompat.getParcelableExtra(launches.get(1), Intent.EXTRA_INTENT, Intent.class);
         assertNotNull(fallback);
         assertNull(fallback.getPackage());
         assertEquals("image/gif", fallback.getType());
-        assertEquals(picture, fallback.getParcelableExtra(Intent.EXTRA_STREAM));
+        assertEquals(picture, IntentCompat.getParcelableExtra(fallback, Intent.EXTRA_STREAM, Uri.class));
         assertTrue((fallback.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0);
     }
 }

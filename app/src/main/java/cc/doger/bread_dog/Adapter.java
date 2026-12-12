@@ -81,7 +81,7 @@ public class Adapter extends RecyclerView.Adapter<Adapter.ViewHolder> {
             saveListener.onSave(file);
         });
         title.setText(PackFiles.imageLabel(file));
-        Glide.with(image).load(file).error(R.drawable.ic_launcher).into(image);
+        Glide.with(image).load(file).error(R.mipmap.ic_launcher).into(image);
         dialog.setOnDismissListener(ignored -> Glide.with(context.getApplicationContext()).clear(image));
         dialog.show();
     }
@@ -94,7 +94,7 @@ public class Adapter extends RecyclerView.Adapter<Adapter.ViewHolder> {
         holder.image.setContentDescription(label);
         RequestManager glide = Glide.with(holder.image);
         (animateGrid ? glide.asDrawable() : glide.asBitmap()).load(file).fitCenter()
-                .placeholder(R.drawable.ic_launcher).error(R.drawable.ic_launcher).into(holder.image);
+                .placeholder(R.mipmap.ic_launcher).error(R.mipmap.ic_launcher).into(holder.image);
     }
 
     @Override

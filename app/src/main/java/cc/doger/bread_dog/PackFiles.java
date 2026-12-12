@@ -110,7 +110,7 @@ final class PackFiles {
             long total = 0;
             int entries = 0;
             ZipArchiveEntry entry;
-            while ((entry = zip.getNextZipEntry()) != null) {
+            while ((entry = zip.getNextEntry()) != null) {
                 checkInterrupted();
                 if (++entries > MAX_ENTRIES) {
                     throw new IOException("Too many archive entries");

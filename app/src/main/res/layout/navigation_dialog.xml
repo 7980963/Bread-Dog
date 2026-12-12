@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
@@ -28,77 +29,38 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="4dp"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:theme="@style/Theme.MaterialComponents.DayNight">
 
-            <LinearLayout
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/dialog_save"
                 style="@style/PreviewAction"
-                android:contentDescription="@string/str_save">
+                android:text="@string/str_save"
+                app:icon="@drawable/ic_save" />
 
-                <ImageView
-                    style="@style/PreviewActionIcon"
-                    android:src="@drawable/ic_save" />
-
-                <TextView
-                    style="@style/PreviewActionLabel"
-                    android:text="@string/str_save" />
-            </LinearLayout>
-
-            <LinearLayout
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/dialog_share"
                 style="@style/PreviewAction"
-                android:contentDescription="@string/str_share">
+                android:text="@string/str_share"
+                app:icon="@drawable/ic_share" />
 
-                <ImageView
-                    style="@style/PreviewActionIcon"
-                    android:src="@drawable/ic_share" />
-
-                <TextView
-                    style="@style/PreviewActionLabel"
-                    android:text="@string/str_share" />
-            </LinearLayout>
-
-            <LinearLayout
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/dialog_tim"
                 style="@style/PreviewAction"
-                android:contentDescription="@string/str_tim">
+                android:text="@string/str_tim"
+                app:icon="@drawable/ic_tim" />
 
-                <ImageView
-                    style="@style/PreviewActionIcon"
-                    android:src="@drawable/ic_tim" />
-
-                <TextView
-                    style="@style/PreviewActionLabel"
-                    android:text="@string/str_tim" />
-            </LinearLayout>
-
-            <LinearLayout
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/dialog_wechat"
                 style="@style/PreviewAction"
-                android:contentDescription="@string/str_wechat">
+                android:text="@string/str_wechat"
+                app:icon="@drawable/ic_wechat" />
 
-                <ImageView
-                    style="@style/PreviewActionIcon"
-                    android:src="@drawable/ic_wechat" />
-
-                <TextView
-                    style="@style/PreviewActionLabel"
-                    android:text="@string/str_wechat" />
-            </LinearLayout>
-
-            <LinearLayout
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/dialog_qq"
                 style="@style/PreviewAction"
-                android:contentDescription="@string/str_qq">
-
-                <ImageView
-                    style="@style/PreviewActionIcon"
-                    android:src="@drawable/ic_qq" />
-
-                <TextView
-                    style="@style/PreviewActionLabel"
-                    android:text="@string/str_qq" />
-            </LinearLayout>
+                android:text="@string/str_qq"
+                app:icon="@drawable/ic_qq" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

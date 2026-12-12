@@ -7,6 +7,8 @@ import android.widget.ScrollView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import com.google.android.material.button.MaterialButton;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import static org.junit.Assert.*;
@@ -27,7 +29,10 @@ public class PreviewTest {
                 int[] actions = {R.id.dialog_save, R.id.dialog_share, R.id.dialog_tim,
                         R.id.dialog_wechat, R.id.dialog_qq};
                 for (int id : actions) {
-                    View action = view.findViewById(id);
+                    MaterialButton action = view.findViewById(id);
+                    assertTrue(action.getText().length() > 0);
+                    assertNotNull(action.getIcon());
+                    assertEquals(Math.round(24 * density), action.getIconSize());
                     assertTrue(action.getWidth() >= Math.round(48 * density));
                     assertTrue(action.getLeft() >= 0 && action.getRight() <= width);
                 }

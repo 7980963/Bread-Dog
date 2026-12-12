@@ -137,7 +137,6 @@ public class MainViewModel extends AndroidViewModel {
         // An accepted save owns its destination even when the Activity finishes.
         exports.shutdown();
         mainThread.removeCallbacksAndMessages(null);
-        super.onCleared();
     }
 
     static final class LoadState {

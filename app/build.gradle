@@ -20,6 +20,9 @@ if (selection != null) {
 }
 
 android {
+    namespace = 'cc.doger.bread_dog'
+    compileSdk = 37
+
     androidResources {
         ignoreAssetsPatterns.addAll(excludedPacks)
     }
@@ -34,48 +37,46 @@ android {
             }
         }
     }
-    compileSdk 34
     buildFeatures {
-        buildConfig true
+        buildConfig = true
     }
     defaultConfig {
-        applicationId "cc.doger.bread_dog"
-        minSdkVersion 26
+        applicationId = "cc.doger.bread_dog"
+        minSdk = 26
         //noinspection OldTargetApi
-        targetSdk 33
-        versionCode 22
-        versionName "V3.0.19"
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        targetSdk = 33
+        versionCode = 23
+        versionName = "V3.0.20"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
         release {
-            minifyEnabled false
-            shrinkResources false
+            minifyEnabled = false
+            shrinkResources = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
-    namespace 'cc.doger.bread_dog'
 }
 
 dependencies {
 
-    implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'com.google.android.material:material:1.10.0'
-    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
-    implementation 'androidx.recyclerview:recyclerview:1.3.2'
-    implementation 'androidx.lifecycle:lifecycle-livedata:2.6.1'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.1'
-    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'com.google.android.material:material:1.14.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.11.1'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.1'
+    implementation 'com.github.bumptech.glide:glide:5.0.10'
 
-    implementation 'org.apache.commons:commons-compress:1.24.0'
-    implementation 'com.geyifeng.immersionbar:immersionbar:3.2.2'
+    implementation 'org.apache.commons:commons-compress:1.28.0'
+    implementation 'com.geyifeng.immersionbar:immersionbar:3.3.3'
 
     testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
-    androidTestImplementation 'androidx.test:core:1.5.0'
-    androidTestImplementation 'androidx.test:runner:1.5.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+    androidTestImplementation 'androidx.test:core:1.7.0'
+    androidTestImplementation 'androidx.test:runner:1.7.0'
 }

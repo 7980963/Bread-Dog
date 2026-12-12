@@ -21,11 +21,11 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - name: Install Android SDK packages
-        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;33.0.1"'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0"'
       - name: Build from the sample pack and run checks
         run: |
-          bash ./gradlew --no-daemon --stacktrace -PverifyPacks \
+          bash ./gradlew --no-daemon --stacktrace --warning-mode fail -PverifyPacks \
             :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest \
             :app:lintDebug :app:assembleRelease

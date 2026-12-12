@@ -48,7 +48,7 @@ public class BundledPacksTest {
         try (ZipArchiveInputStream zip = new ZipArchiveInputStream(
                 new FileInputStream(archive), "UTF-8", true)) {
             ZipArchiveEntry entry;
-            while ((entry = zip.getNextZipEntry()) != null) {
+            while ((entry = zip.getNextEntry()) != null) {
                 if (entry.isDirectory()) continue;
                 String name = entry.getName();
                 File file = new File(directory, name);

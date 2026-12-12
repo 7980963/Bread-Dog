@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- AGP 9.5.3 calls Configuration.setVisible on Gradle 9.9.4, which fails
+         the strict build. Keep the next Gradle upgrade recommendation visible. -->
+    <issue id="AndroidGradlePluginVersion">
+        <ignore regexp="^A newer version of Gradle than 9\.6\.0 is available: 9\.9\.4$" />
+    </issue>
+    <issue id="GifUsage">
+        <!-- Pack authors can supply animated thumbnails. Keep the original frames. -->
+        <ignore path="src/main/res/mipmap/image*.gif" />
+        <!-- The bundled author avatar is kept in its original format. -->
+        <ignore path="src/main/res/drawable-nodpi/author_info.gif" />
+    </issue>
+</lint>

@@ -87,7 +87,7 @@ public class ButtonGenerator {
     private Drawable getIcon(String name) {
         int id = context.getResources().getIdentifier("image" + name.substring(0, 2),
                 "mipmap", context.getPackageName());
-        return AppCompatResources.getDrawable(context, id == 0 ? R.drawable.ic_launcher : id);
+        return AppCompatResources.getDrawable(context, id == 0 ? R.mipmap.ic_launcher : id);
     }
 
     private int dp(int value) {

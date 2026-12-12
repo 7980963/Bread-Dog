@@ -8,7 +8,7 @@
 
 ## 快速构建
 
-准备 JDK 17、Android SDK Platform 34 和 Build-Tools 33.0.1。使用 Android Studio 打开项目或在 PowerShell 运行以下命令。
+准备 JDK 21、Android SDK Platform 37.0 和 Build-Tools 36.0.0。项目使用 Android Gradle 插件 9.5.3 和 Gradle Wrapper 9.6.0，Java 源码和目标版本为 17。使用 Android Studio 打开项目或在 PowerShell 运行以下命令。
 
 ```powershell
 git clone https://github.com/7980963/Bread-Dog
