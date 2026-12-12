@@ -178,6 +178,24 @@ public class MainViewModelTest {
         }
     }
 
+    @Test public void gridUsesRangeEventsOnlyWhenImagesChange() {
+        onMain(() -> {
+            Adapter adapter = new Adapter(file -> {});
+            StringBuilder updates = new StringBuilder();
+            adapter.registerAdapterDataObserver(new androidx.recyclerview.widget.RecyclerView.AdapterDataObserver() {
+                @Override public void onChanged() { fail("Unexpected full refresh"); }
+                @Override public void onItemRangeInserted(int start, int count) { updates.append("+").append(count); }
+                @Override public void onItemRangeRemoved(int start, int count) { updates.append("-").append(count); }
+            });
+            java.util.List<File> first = java.util.Collections.singletonList(new File("01/x.gif"));
+            adapter.updateList(first);
+            adapter.updateList(first);
+            adapter.updateList(java.util.Arrays.asList(new File("02/x.gif"), new File("02/y.gif")));
+            assertEquals("+1-1+2", updates.toString());
+            assertEquals(2, adapter.getItemCount());
+        });
+    }
+
     private static Adapter gridAdapter(MainActivity activity) {
         androidx.recyclerview.widget.RecyclerView grid = activity.findViewById(R.id.recycler_view);
         return (Adapter) grid.getAdapter();

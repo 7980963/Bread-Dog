@@ -15,7 +15,6 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.RequestManager;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -109,11 +108,13 @@ public class Adapter extends RecyclerView.Adapter<Adapter.ViewHolder> {
         return files.size();
     }
 
-    public void updateList(List<File> newFiles) {
-        if (!files.equals(newFiles)) {
-            files = new ArrayList<>(newFiles);
-            notifyDataSetChanged();
-        }
+    // The ViewModel publishes immutable snapshots. Different packs have disjoint paths.
+    void updateList(List<File> newFiles) {
+        if (files == newFiles || files.equals(newFiles)) return;
+        int oldSize = files.size();
+        files = newFiles;
+        if (oldSize > 0) notifyItemRangeRemoved(0, oldSize);
+        if (!files.isEmpty()) notifyItemRangeInserted(0, files.size());
     }
 
     public interface SaveListener {
