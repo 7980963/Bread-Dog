@@ -46,6 +46,8 @@ cd Bread-Dog
 
 连接测试设备或启动模拟器后，运行 `.\gradlew.bat :app:connectedDebugAndroidTest`。设备测试覆盖页面重建、导出队列、失败时保留旧列表、网格刷新、动图设置、窄屏弹窗和分享回退。
 
+Release 默认启用 R8 代码压缩和资源精简。发布时请保留该次构建生成的 `app/build/outputs/mapping/release/mapping.txt`，用于还原崩溃堆栈。按序号加载的 `mipmap/image*` 缩略图由资源保留规则保护。
+
 发布前请在设备上验证大包切换、低存储、旋转屏幕、取消保存、后台恢复和导出文件内容，并分别测试微信、QQ、TIM 的预览和接收。旧版本曾观察到微信预览空白，仍需在目标客户端复测。
 
 版本名采用 `VX.X.X`，同步递增 `versionCode`。Git 提交第一行仅写版本号，空一行后写改动说明。正式 APK 请通过 Android Studio 使用与已发布版本兼容的发布签名生成，并验证覆盖安装。
