@@ -85,6 +85,20 @@ public class PackFilesTest {
         assertThrows(IOException.class, () -> PackFiles.images(new File(temporary.getRoot(), "missing")));
     }
 
+    @Test public void extractionBudgetFitsBundledPacksAndStopsBeforeAnExcessWrite() throws Exception {
+        // Largest offline pack (EveOneCat) contains just over 335 MiB.
+        assertTrue(PackFiles.MAX_BYTES >= 336L * 1024 * 1024);
+        byte[] archive = zip("image.gif", new byte[4096]);
+        File folder = temporary.newFolder();
+        PackFiles.extract(new ByteArrayInputStream(archive), folder, 4096);
+        assertEquals(4096, new File(folder, "image.gif").length());
+
+        File tooSmall = temporary.newFolder();
+        assertThrows(IOException.class, () ->
+                PackFiles.extract(new ByteArrayInputStream(archive), tooSmall, 4095));
+        assertTrue(new File(tooSmall, "image.gif").length() <= 4095);
+    }
+
     @Test public void copyUsesBoundedBuffer() throws Exception {
         byte[] data = new byte[2 * 1024 * 1024];
         ByteArrayInputStream input = new ByteArrayInputStream(data) {

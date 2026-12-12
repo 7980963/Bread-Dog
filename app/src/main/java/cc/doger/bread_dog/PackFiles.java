@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 final class PackFiles {
     private static final Pattern PACK_NAME = Pattern.compile("[0-9]{2}_.+\\.zip", Pattern.CASE_INSENSITIVE);
     private static final int BUFFER_SIZE = 32 * 1024;
-    private static final long MAX_BYTES = 256L * 1024 * 1024;
+    static final long MAX_BYTES = 384L * 1024 * 1024;
     private static final int MAX_ENTRIES = 10000;
 
     private PackFiles() {}
@@ -79,6 +79,10 @@ final class PackFiles {
     }
 
     static void extract(InputStream input, File directory) throws IOException {
+        extract(input, directory, MAX_BYTES);
+    }
+
+    static void extract(InputStream input, File directory, long byteLimit) throws IOException {
         try (ZipArchiveInputStream zip = new ZipArchiveInputStream(input, "UTF-8", true)) {
             ensureDirectory(directory);
             String root = directory.getCanonicalPath() + File.separator;
@@ -110,7 +114,7 @@ final class PackFiles {
                     while ((count = zip.read(buffer)) != -1) {
                         checkInterrupted();
                         total += count;
-                        if (total > MAX_BYTES) {
+                        if (total > byteLimit) {
                             throw new IOException("Archive exceeds extraction limit");
                         }
                         output.write(buffer, 0, count);
