@@ -19,7 +19,7 @@ final class PackFiles {
     private static final Pattern PACK_NAME = Pattern.compile("[0-9]{2}_.+\\.zip", Pattern.CASE_INSENSITIVE);
     private static final int BUFFER_SIZE = 32 * 1024;
     static final long MAX_BYTES = 384L * 1024 * 1024;
-    private static final int MAX_ENTRIES = 10000;
+    static final int MAX_ENTRIES = 10000;
 
     private PackFiles() {}
 

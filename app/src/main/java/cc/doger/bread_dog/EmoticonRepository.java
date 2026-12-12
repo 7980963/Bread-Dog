@@ -30,11 +30,9 @@ final class EmoticonRepository {
         if (!destination.getCanonicalPath().startsWith(root.getCanonicalPath() + File.separator)) {
             throw new IOException("Invalid pack name");
         }
-        if (new File(destination, ".complete").isFile()) {
-            List<File> cached = PackFiles.images(destination);
-            if (!cached.isEmpty()) {
-                return cached;
-            }
+        List<File> cached = PackIndex.read(destination);
+        if (cached != null) {
+            return cached;
         }
 
         File staging = Files.createTempDirectory(root.toPath(), "unpack-").toFile();
@@ -42,17 +40,12 @@ final class EmoticonRepository {
             try (InputStream input = context.getAssets().open(assetName)) {
                 PackFiles.extract(input, staging);
             }
-            if (PackFiles.images(staging).isEmpty()) {
-                throw new IOException("No supported images in pack");
-            }
-            if (!new File(staging, ".complete").createNewFile()) {
-                throw new IOException("Cannot mark pack complete");
-            }
+            List<File> published = PackIndex.write(staging, destination);
             PackFiles.deleteTree(destination);
             if (!staging.renameTo(destination)) {
                 throw new IOException("Cannot publish extracted pack");
             }
-            return PackFiles.images(destination);
+            return published;
         } finally {
             PackFiles.deleteTree(staging);
         }
