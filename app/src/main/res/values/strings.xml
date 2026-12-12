@@ -9,7 +9,6 @@
     <string name="save_failed">保存失败，请重新选择图片</string>
     <string name="share_failed">无法分享，请检查目标应用是否已安装</string>
     <string name="browser_unavailable">没有可用的浏览器</string>
-    <string name="settings_unavailable">设置暂未开放</string>
     <string name="open_drawer">打开表情包列表</string>
     <string name="close_drawer">关闭表情包列表</string>
     <string name="app_version">%1$s\n%2$s</string>
@@ -24,5 +23,5 @@
     <string name="str_share">分享</string>
     <string name="str_save">保存</string>
     <string name="author_info">By 7980963</string>
-    <string name="toggle_gif_animation">Toggle Gif Animation</string>
+    <string name="toggle_gif_animation">在列表中播放动图</string>
 </resources>

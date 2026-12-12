@@ -159,6 +159,30 @@ public class MainViewModelTest {
         }
     }
 
+    @Test public void gridAnimationChoiceSurvivesRecreation() {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            AtomicReference<Boolean> initial = new AtomicReference<>();
+            scenario.onActivity(activity -> {
+                Adapter adapter = gridAdapter(activity);
+                initial.set(adapter.animatesGrid());
+                activity.setGridAnimation(!initial.get());
+                assertEquals(!initial.get(), adapter.animatesGrid());
+            });
+            try {
+                scenario.recreate();
+                scenario.onActivity(activity ->
+                        assertEquals(!initial.get(), gridAdapter(activity).animatesGrid()));
+            } finally {
+                scenario.onActivity(activity -> activity.setGridAnimation(initial.get()));
+            }
+        }
+    }
+
+    private static Adapter gridAdapter(MainActivity activity) {
+        androidx.recyclerview.widget.RecyclerView grid = activity.findViewById(R.id.recycler_view);
+        return (Adapter) grid.getAdapter();
+    }
+
     private static void onMain(Runnable action) {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(action);
     }

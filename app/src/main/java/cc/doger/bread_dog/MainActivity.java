@@ -1,6 +1,7 @@
 package cc.doger.bread_dog;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -11,6 +12,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.appcompat.widget.Toolbar;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.lifecycle.ViewModelProvider;
@@ -25,6 +27,8 @@ import java.io.IOException;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity implements ButtonGenerator.ImageClickListener {
+    private static final String ANIMATE_GRID = "animateGrid";
+    private SharedPreferences preferences;
     private MainViewModel model;
     private DrawerLayout drawer;
     private Toolbar toolbar;
@@ -69,13 +73,14 @@ public class MainActivity extends AppCompatActivity implements ButtonGenerator.I
                 Toast.makeText(this, R.string.browser_unavailable, Toast.LENGTH_SHORT).show();
             }
         });
-        findViewById(R.id.footer_item_setting).setOnClickListener(view ->
-                Toast.makeText(this, R.string.settings_unavailable, Toast.LENGTH_SHORT).show());
+        preferences = getSharedPreferences("AppSetting", MODE_PRIVATE);
+        findViewById(R.id.footer_item_setting).setOnClickListener(this::showSettings);
         TextView version = findViewById(R.id.iv_version);
         version.setText(getString(R.string.app_version, BuildConfig.VERSION_NAME,
                 getString(BuildConfig.DEBUG ? R.string.app_version_debug : R.string.app_version_release)));
 
         adapter = new Adapter(this::saveImage);
+        adapter.setAnimateGrid(preferences.getBoolean(ANIMATE_GRID, false));
         GridLayoutManager layout = new GridLayoutManager(this, 1);
         recyclerView.setLayoutManager(layout);
         recyclerView.setAdapter(adapter);
@@ -96,6 +101,24 @@ public class MainActivity extends AppCompatActivity implements ButtonGenerator.I
             }
         });
         loadCatalog();
+    }
+
+    private void showSettings(View anchor) {
+        PopupMenu settings = new PopupMenu(this, anchor);
+        settings.inflate(R.menu.menu_main);
+        settings.getMenu().findItem(R.id.action_toggle_gif_animation)
+                .setChecked(adapter.animatesGrid());
+        settings.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() != R.id.action_toggle_gif_animation) return false;
+            setGridAnimation(!item.isChecked());
+            return true;
+        });
+        settings.show();
+    }
+
+    void setGridAnimation(boolean enabled) {
+        preferences.edit().putBoolean(ANIMATE_GRID, enabled).apply();
+        adapter.setAnimateGrid(enabled);
     }
 
     private void loadCatalog() {

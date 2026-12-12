@@ -12,6 +12,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.RequestManager;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -21,6 +22,17 @@ import java.util.List;
 public class Adapter extends RecyclerView.Adapter<Adapter.ViewHolder> {
     private List<File> files = Collections.emptyList();
     private final SaveListener saveListener;
+    private boolean animateGrid;
+
+    boolean animatesGrid() {
+        return animateGrid;
+    }
+
+    void setAnimateGrid(boolean enabled) {
+        if (animateGrid == enabled) return;
+        animateGrid = enabled;
+        notifyItemRangeChanged(0, getItemCount());
+    }
 
     public Adapter(SaveListener saveListener) {
         this.saveListener = saveListener;
@@ -81,8 +93,8 @@ public class Adapter extends RecyclerView.Adapter<Adapter.ViewHolder> {
         String label = PackFiles.imageLabel(file);
         holder.label.setText(label);
         holder.image.setContentDescription(label);
-        // Keep the grid still. The preview loads the original animated drawable.
-        Glide.with(holder.image).asBitmap().load(file).fitCenter()
+        RequestManager glide = Glide.with(holder.image);
+        (animateGrid ? glide.asDrawable() : glide.asBitmap()).load(file).fitCenter()
                 .placeholder(R.drawable.ic_launcher).error(R.drawable.ic_launcher).into(holder.image);
     }
 
