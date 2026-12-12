@@ -39,11 +39,15 @@ final class PackFiles {
         if (bytes > budget) throw new StorageFullException();
     }
 
+    static boolean isPack(String name) {
+        return PACK_NAME.matcher(name).matches();
+    }
+
     static List<String> packs(String[] assets) {
         List<String> result = new ArrayList<>();
         if (assets != null) {
             for (String asset : assets) {
-                if (PACK_NAME.matcher(asset).matches()) {
+                if (isPack(asset)) {
                     result.add(asset);
                 }
             }

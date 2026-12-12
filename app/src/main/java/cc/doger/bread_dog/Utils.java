@@ -54,6 +54,7 @@ public final class Utils {
                 default:
                     break;
             }
+            PackCache.shared(file);
             if (type == 0) {
                 context.startActivity(Intent.createChooser(intent, context.getString(R.string.str_share)));
             } else {

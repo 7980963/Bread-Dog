@@ -26,12 +26,15 @@ final class EmoticonRepository {
         }
         File root = new File(context.getCacheDir(), "img/" + BuildConfig.VERSION_CODE + "-" + installedAt);
         PackFiles.ensureDirectory(root);
+        PackCache.clearObsolete(root);
         File destination = new File(root, assetName);
         if (!destination.getCanonicalPath().startsWith(root.getCanonicalPath() + File.separator)) {
             throw new IOException("Invalid pack name");
         }
         List<File> cached = PackIndex.read(destination);
         if (cached != null) {
+            destination.setLastModified(System.currentTimeMillis());
+            PackCache.trim(root, destination, PackCache.BUDGET);
             return cached;
         }
 
@@ -46,6 +49,7 @@ final class EmoticonRepository {
             if (!staging.renameTo(destination)) {
                 throw new IOException("Cannot publish extracted pack");
             }
+            PackCache.trim(root, destination, PackCache.BUDGET);
             return published;
         } finally {
             PackFiles.deleteTree(staging);

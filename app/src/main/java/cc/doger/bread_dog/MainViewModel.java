@@ -30,6 +30,7 @@ public class MainViewModel extends AndroidViewModel {
     private final MutableLiveData<LoadState> loadState = new MutableLiveData<>();
     private final MutableLiveData<Integer> saveMessage = new MutableLiveData<>();
     private volatile boolean cleared;
+    private final Object pendingOwner = new Object();
 
     public MainViewModel(@NonNull Application application, SavedStateHandle savedState) {
         this(application, savedState, Executors.newSingleThreadExecutor());
@@ -40,6 +41,8 @@ public class MainViewModel extends AndroidViewModel {
         this.exports = exports;
         this.savedState = savedState;
         repository = new EmoticonRepository(application);
+        String pending = savedState.get(PENDING_EXPORT);
+        if (pending != null) PackCache.hold(pendingOwner, new File(pending));
     }
 
     LiveData<LoadState> getLoadState() {
@@ -71,6 +74,7 @@ public class MainViewModel extends AndroidViewModel {
                 List<File> files = Collections.unmodifiableList(repository.load(pack));
                 mainThread.post(() -> {
                     if (!cleared) {
+                        PackCache.hold(this, files.get(0));
                         savedState.set(SELECTED_PACK, pack);
                         loadState.setValue(new LoadState(files, pack, pack, false, 0));
                     }
@@ -89,7 +93,7 @@ public class MainViewModel extends AndroidViewModel {
     }
 
     void beginExport(File source) {
-        // Save a stable path, not an adapter position. Pack switching never deletes this file.
+        PackCache.hold(pendingOwner, source);
         savedState.set(PENDING_EXPORT, source.getAbsolutePath());
     }
 
@@ -97,12 +101,16 @@ public class MainViewModel extends AndroidViewModel {
         String path = savedState.get(PENDING_EXPORT);
         savedState.remove(PENDING_EXPORT);
         if (destination == null) {
+            PackCache.hold(pendingOwner, null);
             return;
         }
         if (path == null) {
             saveMessage.setValue(R.string.save_failed);
             return;
         }
+        Object job = new Object();
+        PackCache.hold(job, new File(path));
+        PackCache.hold(pendingOwner, null);
         exports.execute(() -> {
             int message;
             try {
@@ -111,6 +119,8 @@ public class MainViewModel extends AndroidViewModel {
             } catch (IOException | RuntimeException e) {
                 Log.e("BreadDog", "Cannot export image", e);
                 message = R.string.save_failed;
+            } finally {
+                PackCache.hold(job, null);
             }
             if (!cleared) {
                 saveMessage.postValue(message);
@@ -121,6 +131,8 @@ public class MainViewModel extends AndroidViewModel {
     @Override
     protected void onCleared() {
         cleared = true;
+        PackCache.hold(this, null);
+        PackCache.hold(pendingOwner, null);
         executor.shutdownNow();
         // An accepted save owns its destination even when the Activity finishes.
         exports.shutdown();
