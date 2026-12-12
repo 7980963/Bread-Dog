@@ -1,7 +1,5 @@
 package cc.doger.bread_dog;
 
-import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
-import org.apache.commons.compress.archivers.zip.ZipArchiveInputStream;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -9,8 +7,12 @@ import org.junit.rules.TemporaryFolder;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.zip.CRC32;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 import static org.junit.Assert.*;
 
@@ -45,17 +47,18 @@ public class BundledPacksTest {
     private static void compareEntries(File archive, File directory) throws Exception {
         byte[] buffer = new byte[32 * 1024];
         byte[] actual = new byte[buffer.length];
-        try (ZipArchiveInputStream zip = new ZipArchiveInputStream(
-                new FileInputStream(archive), "UTF-8", true)) {
-            ZipArchiveEntry entry;
-            while ((entry = zip.getNextEntry()) != null) {
+        try (ZipFile zip = new ZipFile(archive, StandardCharsets.ISO_8859_1)) {
+            Enumeration<? extends ZipEntry> entries = zip.entries();
+            while (entries.hasMoreElements()) {
+                ZipEntry entry = entries.nextElement();
                 if (entry.isDirectory()) continue;
-                String name = entry.getName();
+                String name = PackFiles.entryName(entry);
                 File file = new File(directory, name);
                 CRC32 checksum = new CRC32();
-                try (InputStream extracted = new FileInputStream(file)) {
+                try (InputStream original = zip.getInputStream(entry);
+                     InputStream extracted = new FileInputStream(file)) {
                     int count;
-                    while ((count = zip.read(buffer)) != -1) {
+                    while ((count = original.read(buffer)) != -1) {
                         checksum.update(buffer, 0, count);
                         int offset = 0;
                         while (offset < count) {

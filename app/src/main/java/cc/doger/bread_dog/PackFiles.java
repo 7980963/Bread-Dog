@@ -1,19 +1,24 @@
 package cc.doger.bread_dog;
 
-import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
-import org.apache.commons.compress.archivers.zip.ZipArchiveInputStream;
-
+import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
 import java.io.OutputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
+import java.util.zip.CRC32;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 final class PackFiles {
     private static final Pattern PACK_NAME = Pattern.compile("[0-9]{2}_.+\\.zip", Pattern.CASE_INSENSITIVE);
@@ -98,33 +103,68 @@ final class PackFiles {
                 || lower.endsWith(".gif") || lower.endsWith(".webp") || lower.endsWith(".bmp");
     }
 
+    // Unflagged legacy names are read as Latin-1 so their original bytes survive.
+    // Info-ZIP stores the Unicode path in field 0x7075, tied to the name by a CRC.
+    static String entryName(ZipEntry entry) throws IOException {
+        String name = entry.getName();
+        if (!StandardCharsets.ISO_8859_1.newEncoder().canEncode(name)) return name;
+        byte[] raw = name.getBytes(StandardCharsets.ISO_8859_1);
+        byte[] extra = entry.getExtra();
+        if (extra != null) {
+            ByteBuffer fields = ByteBuffer.wrap(extra).order(ByteOrder.LITTLE_ENDIAN);
+            while (fields.remaining() >= 4) {
+                int id = Short.toUnsignedInt(fields.getShort());
+                int size = Short.toUnsignedInt(fields.getShort());
+                if (size > fields.remaining()) throw new IOException("Truncated ZIP extra field");
+                int end = fields.position() + size;
+                if (id == 0x7075 && size > 5 && fields.get() == 1) {
+                    CRC32 crc = new CRC32();
+                    crc.update(raw);
+                    if (fields.getInt() == (int) crc.getValue()) {
+                        fields.limit(end);
+                        return StandardCharsets.UTF_8.newDecoder().decode(fields).toString();
+                    }
+                }
+                fields.position(end);
+            }
+        }
+        try {
+            return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(raw)).toString();
+        } catch (CharacterCodingException ignored) {
+            return name;
+        }
+    }
+
     static void extract(InputStream input, File directory) throws IOException {
         extract(input, directory, MAX_BYTES);
     }
 
     static void extract(InputStream input, File directory, long byteLimit) throws IOException {
-        try (ZipArchiveInputStream zip = new ZipArchiveInputStream(input, "UTF-8", true)) {
+        try (ZipInputStream zip = new ZipInputStream(new BufferedInputStream(input, BUFFER_SIZE),
+                StandardCharsets.ISO_8859_1)) {
             ensureDirectory(directory);
             String root = directory.getCanonicalPath() + File.separator;
             byte[] buffer = new byte[BUFFER_SIZE];
             long total = 0;
             int entries = 0;
-            ZipArchiveEntry entry;
+            ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
                 checkInterrupted();
                 if (++entries > MAX_ENTRIES) {
                     throw new IOException("Too many archive entries");
                 }
-                File target = new File(directory, entry.getName());
-                if (entry.getName().startsWith("/") || new File(entry.getName()).isAbsolute()
-                        || !target.getCanonicalPath().startsWith(root) || entry.isUnixSymlink()
-                        || entry.getName().contains("\\") || entry.getName().contains(":")) {
-                    throw new IOException("Unsafe archive entry: " + entry.getName());
+                String name = entryName(entry);
+                File target = new File(directory, name);
+                if (name.startsWith("/") || new File(name).isAbsolute()
+                        || !target.getCanonicalPath().startsWith(root)
+                        || name.contains("\\") || name.contains(":")) {
+                    throw new IOException("Unsafe archive entry: " + name);
                 }
-                if (!zip.canReadEntryData(entry)) {
-                    throw new IOException("Unsupported archive entry: " + entry.getName());
+                if (entry.getMethod() != ZipEntry.STORED && entry.getMethod() != ZipEntry.DEFLATED) {
+                    throw new IOException("Unsupported archive entry: " + name);
                 }
                 if (entry.isDirectory()) {
+                    if (zip.read() != -1) throw new IOException("Unexpected data in directory: " + name);
                     ensureDirectory(target);
                     continue;
                 }

@@ -9,11 +9,14 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -39,6 +42,39 @@ public class PackFilesTest {
         assertTrue(input.closed);
         assertArrayEquals(data, Files.readAllBytes(new File(folder, name).toPath()));
         assertEquals(Collections.singletonList(new File(folder, name)), PackFiles.images(folder));
+    }
+
+    @Test public void restoresVerifiedUnicodePathsInLegacyArchives() throws Exception {
+        File folder = temporary.newFolder();
+        String name = "nested/表情😀.png";
+        byte[] archive = legacyZip(name, true);
+        PackFiles.extract(new ByteArrayInputStream(archive), folder);
+        assertArrayEquals(new byte[]{42}, Files.readAllBytes(new File(folder, name).toPath()));
+    }
+
+    @Test public void ignoresUnicodePathWhenNameChecksumDiffers() throws Exception {
+        File folder = temporary.newFolder();
+        PackFiles.extract(new ByteArrayInputStream(legacyZip("other.png", false)), folder);
+        assertTrue(new File(folder, "old.png").isFile());
+        assertFalse(new File(folder, "other.png").exists());
+    }
+
+    @Test public void validatesTheDecodedNameBeforeWriting() throws Exception {
+        File folder = temporary.newFolder();
+        assertThrows(IOException.class, () -> PackFiles.extract(
+                new ByteArrayInputStream(legacyZip("../outside.png", true)), folder));
+        assertFalse(new File(temporary.getRoot(), "outside.png").exists());
+    }
+
+    @Test public void rejectsCorruptStoredContentAndDirectoryPayloads() throws Exception {
+        File folder = temporary.newFolder();
+        byte[] archive = legacyZip("new.png", true);
+        int offset = 30 + "old.png".length() + Short.toUnsignedInt(
+                ByteBuffer.wrap(archive).order(ByteOrder.LITTLE_ENDIAN).getShort(28));
+        archive[offset] ^= 1;
+        assertThrows(IOException.class, () -> PackFiles.extract(new ByteArrayInputStream(archive), folder));
+        assertThrows(IOException.class, () -> PackFiles.extract(
+                new ByteArrayInputStream(zip("folder/", new byte[]{1})), folder));
     }
 
     @Test public void rejectsTraversalAndClosesInputOnFailure() throws Exception {
@@ -140,6 +176,29 @@ public class PackFilesTest {
         } finally {
             Thread.interrupted();
         }
+    }
+
+    private static byte[] legacyZip(String unicodeName, boolean validCrc) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(bytes, StandardCharsets.ISO_8859_1)) {
+            ZipEntry entry = new ZipEntry("old.png");
+            byte[] path = unicodeName.getBytes(StandardCharsets.UTF_8);
+            CRC32 crc = new CRC32();
+            crc.update(entry.getName().getBytes(StandardCharsets.ISO_8859_1));
+            entry.setExtra(ByteBuffer.allocate(13 + path.length).order(ByteOrder.LITTLE_ENDIAN)
+                    .putShort((short) 0x1234).putShort((short) 0)
+                    .putShort((short) 0x7075).putShort((short) (5 + path.length)).put((byte) 1)
+                    .putInt(validCrc ? (int) crc.getValue() : 0).put(path).array());
+            crc.reset();
+            crc.update(42);
+            entry.setMethod(ZipEntry.STORED);
+            entry.setSize(1);
+            entry.setCrc(crc.getValue());
+            zip.putNextEntry(entry);
+            zip.write(42);
+            zip.closeEntry();
+        }
+        return bytes.toByteArray();
     }
 
     private static byte[] zip(String name, byte[] data) throws IOException {
