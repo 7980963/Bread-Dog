@@ -34,6 +34,14 @@
 .\gradlew.bat :app:assembleDebug "-PbreadDogPacks=01,02"
 ```
 
+## 发布前核对本地素材
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest -PverifyPacks
+```
+
+这个检查遍历 `app/src/main/assets` 下所有符合命名规则的 ZIP，包括本地未提交的素材。测试逐包解压、生成目录、重读缓存并逐字节核对输出。每个包检查完后清理临时副本。没有指定 `-PverifyPacks` 时，普通单测不解压本地素材。
+
 ## 开发与验证
 
 使用 JDK 17、Android SDK 34 和项目自带的 Gradle Wrapper。仓库包含由现有应用图标打包的 `00_Sample.zip`，可以直接启动。没有 ZIP 时显示空状态，不再依赖特定名称的素材。

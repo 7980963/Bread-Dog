@@ -23,6 +23,17 @@ android {
     androidResources {
         ignoreAssetsPatterns.addAll(excludedPacks)
     }
+    testOptions {
+        unitTests.all { test ->
+            if (project.hasProperty('verifyPacks')) {
+                def dir = project.file('src/main/assets')
+                test.inputs.dir(dir)
+                test.systemProperty 'breadDog.assets', dir.absolutePath
+            } else {
+                test.exclude '**/BundledPacksTest.class'
+            }
+        }
+    }
     compileSdk 34
     buildFeatures {
         buildConfig true
@@ -32,8 +43,8 @@ android {
         minSdkVersion 26
         //noinspection OldTargetApi
         targetSdk 33
-        versionCode 19
-        versionName "V3.0.16"
+        versionCode 20
+        versionName "V3.0.17"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
