@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
@@ -29,38 +28,37 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="4dp"
-            android:orientation="horizontal"
-            android:theme="@style/Theme.MaterialComponents.DayNight">
+            android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
+            <cc.doger.bread_dog.PreviewButton
                 android:id="@+id/dialog_save"
                 style="@style/PreviewAction"
                 android:text="@string/str_save"
-                app:icon="@drawable/ic_save" />
+                android:drawableTop="@drawable/ic_save" />
 
-            <com.google.android.material.button.MaterialButton
+            <cc.doger.bread_dog.PreviewButton
                 android:id="@+id/dialog_share"
                 style="@style/PreviewAction"
                 android:text="@string/str_share"
-                app:icon="@drawable/ic_share" />
+                android:drawableTop="@drawable/ic_share" />
 
-            <com.google.android.material.button.MaterialButton
+            <cc.doger.bread_dog.PreviewButton
                 android:id="@+id/dialog_tim"
                 style="@style/PreviewAction"
                 android:text="@string/str_tim"
-                app:icon="@drawable/ic_tim" />
+                android:drawableTop="@drawable/ic_tim" />
 
-            <com.google.android.material.button.MaterialButton
+            <cc.doger.bread_dog.PreviewButton
                 android:id="@+id/dialog_wechat"
                 style="@style/PreviewAction"
                 android:text="@string/str_wechat"
-                app:icon="@drawable/ic_wechat" />
+                android:drawableTop="@drawable/ic_wechat" />
 
-            <com.google.android.material.button.MaterialButton
+            <cc.doger.bread_dog.PreviewButton
                 android:id="@+id/dialog_qq"
                 style="@style/PreviewAction"
                 android:text="@string/str_qq"
-                app:icon="@drawable/ic_qq" />
+                android:drawableTop="@drawable/ic_qq" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

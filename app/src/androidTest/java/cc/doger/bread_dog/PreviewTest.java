@@ -1,13 +1,12 @@
 package cc.doger.bread_dog;
 
+import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ScrollView;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-
-import com.google.android.material.button.MaterialButton;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -29,10 +28,12 @@ public class PreviewTest {
                 int[] actions = {R.id.dialog_save, R.id.dialog_share, R.id.dialog_tim,
                         R.id.dialog_wechat, R.id.dialog_qq};
                 for (int id : actions) {
-                    MaterialButton action = view.findViewById(id);
+                    PreviewButton action = view.findViewById(id);
                     assertTrue(action.getText().length() > 0);
-                    assertNotNull(action.getIcon());
-                    assertEquals(Math.round(24 * density), action.getIconSize());
+                    Drawable icon = action.getCompoundDrawables()[1];
+                    assertNotNull(icon);
+                    assertEquals(Math.round(24 * density), icon.getBounds().width());
+                    assertEquals(Math.round(24 * density), icon.getBounds().height());
                     assertTrue(action.getWidth() >= Math.round(48 * density));
                     assertTrue(action.getLeft() >= 0 && action.getRight() <= width);
                 }

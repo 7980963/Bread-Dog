@@ -20,8 +20,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.snackbar.Snackbar;
-
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
@@ -38,7 +36,6 @@ public class MainActivity extends AppCompatActivity implements ButtonGenerator.I
     private TextView statusText;
     private ButtonGenerator buttons;
     private Adapter adapter;
-    private Snackbar errorSnackbar;
 
     private final ActivityResultLauncher<Intent> saveDocument = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -152,19 +149,10 @@ public class MainActivity extends AppCompatActivity implements ButtonGenerator.I
                 : PackFiles.packLabel(state.selectedPack));
         findViewById(R.id.loading_indicator).setVisibility(state.loading ? View.VISIBLE : View.INVISIBLE);
         recyclerView.setVisibility(state.files.isEmpty() ? View.GONE : View.VISIBLE);
-        statusView.setVisibility(state.files.isEmpty() ? View.VISIBLE : View.GONE);
+        statusView.setVisibility(state.files.isEmpty() || state.failed ? View.VISIBLE : View.GONE);
         statusText.setText(state.failed ? state.errorMessage : R.string.loading_text);
         retryButton.setVisibility(state.failed ? View.VISIBLE : View.GONE);
         retryButton.setOnClickListener(view -> model.loadPack(state.requestedPack));
-        if (errorSnackbar != null) {
-            errorSnackbar.dismiss();
-            errorSnackbar = null;
-        }
-        if (state.failed && !state.files.isEmpty()) {
-            errorSnackbar = Snackbar.make(recyclerView, state.errorMessage, Snackbar.LENGTH_INDEFINITE)
-                    .setAction(R.string.retry, view -> model.loadPack(state.requestedPack));
-            errorSnackbar.show();
-        }
     }
 
     private void showStatus(int message, boolean retry) {

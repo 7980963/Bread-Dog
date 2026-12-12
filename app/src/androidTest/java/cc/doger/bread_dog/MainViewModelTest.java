@@ -2,6 +2,7 @@ package cc.doger.bread_dog;
 
 import android.app.Application;
 import android.net.Uri;
+import android.view.View;
 
 import androidx.core.content.FileProvider;
 import androidx.lifecycle.SavedStateHandle;
@@ -97,18 +98,16 @@ public class MainViewModelTest {
         }
     }
 
-    @Test public void failedPackKeepsThePreviousImages() throws Exception {
-        Application app = ApplicationProvider.getApplicationContext();
+    @Test public void failedPackKeepsThePreviousImagesAndOffersRetry() throws Exception {
         AtomicReference<MainViewModel> model = new AtomicReference<>();
         CountDownLatch loaded = new CountDownLatch(1);
-        String firstPack = PackFiles.packs(app.getAssets().list("")).get(0);
         CountDownLatch failed = new CountDownLatch(1);
         AtomicReference<MainViewModel.LoadState> success = new AtomicReference<>();
         AtomicReference<MainViewModel.LoadState> failure = new AtomicReference<>();
-        try {
-            onMain(() -> {
-                model.set(new MainViewModel(app, new SavedStateHandle()));
-                model.get().getLoadState().observeForever(state -> {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            scenario.onActivity(activity -> {
+                model.set(new androidx.lifecycle.ViewModelProvider(activity).get(MainViewModel.class));
+                model.get().getLoadState().observe(activity, state -> {
                     if (!state.loading && !state.failed) {
                         success.set(state);
                         loaded.countDown();
@@ -117,17 +116,26 @@ public class MainViewModelTest {
                         failed.countDown();
                     }
                 });
-                model.get().loadPack(firstPack);
             });
             assertTrue(loaded.await(10, TimeUnit.SECONDS));
-            onMain(() -> model.get().loadPack("99_missing.zip"));
+            scenario.onActivity(activity -> activity.onImageClick("99_missing.zip"));
             assertTrue(failed.await(10, TimeUnit.SECONDS));
             assertFalse(failure.get().loading);
             assertEquals(success.get().files, failure.get().files);
-            assertEquals(firstPack, failure.get().selectedPack);
+            assertEquals(success.get().selectedPack, failure.get().selectedPack);
             assertTrue(failure.get().files.get(0).isFile());
-        } finally {
-            onMain(() -> model.get().onCleared());
+            scenario.onActivity(activity -> {
+                assertEquals(View.VISIBLE, activity.findViewById(R.id.recycler_view).getVisibility());
+                assertEquals(success.get().files.size(), gridAdapter(activity).getItemCount());
+                assertEquals(View.VISIBLE, activity.findViewById(R.id.load_view).getVisibility());
+                View retry = activity.findViewById(R.id.retry_button);
+                assertEquals(View.VISIBLE, retry.getVisibility());
+                assertTrue(retry.performClick());
+                MainViewModel.LoadState retrying = model.get().getLoadState().getValue();
+                assertTrue(retrying.loading);
+                assertEquals("99_missing.zip", retrying.requestedPack);
+                assertEquals(View.GONE, activity.findViewById(R.id.load_view).getVisibility());
+            });
         }
     }
 
