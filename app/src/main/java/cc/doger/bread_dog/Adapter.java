@@ -21,6 +21,13 @@ public class Adapter extends RecyclerView.Adapter<Adapter.ViewHolder> {
     private List<File> files = Collections.emptyList();
     private final IntConsumer open;
     private boolean animateGrid;
+    private boolean labels = true;
+
+    void setLabels(boolean show) {
+        if (labels == show) return;
+        labels = show;
+        notifyItemRangeChanged(0, getItemCount());
+    }
 
     boolean animatesGrid() {
         return animateGrid;
@@ -69,7 +76,8 @@ public class Adapter extends RecyclerView.Adapter<Adapter.ViewHolder> {
         File file = files.get(position);
         String label = PackFiles.imageLabel(file);
         holder.label.setText(label);
-        holder.image.setContentDescription(label);
+        holder.label.setVisibility(labels ? View.VISIBLE : View.GONE);
+        holder.itemView.setContentDescription(label);
         RequestManager glide = Glide.with(holder.image);
         (animateGrid ? glide.asDrawable() : glide.asBitmap()).load(file).fitCenter()
                 .placeholder(R.mipmap.ic_launcher).error(R.mipmap.ic_launcher).into(holder.image);

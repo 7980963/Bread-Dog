@@ -1,0 +1,39 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/sheet"
+    android:overScrollMode="ifContentScrolls">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="20dp">
+        <include layout="@layout/sheet_grip" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:paddingHorizontal="6dp"
+                android:text="@string/all_packs"
+                android:textSize="19sp"
+                android:textColor="@color/ink"
+                android:textStyle="bold" />
+            <ImageButton
+                android:id="@+id/sheet_close"
+                style="@style/SheetIcon"
+                android:contentDescription="@string/close_sheet"
+                android:src="@drawable/ic_close" />
+        </LinearLayout>
+        <GridLayout
+            android:id="@+id/pack_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="2" />
+    </LinearLayout>
+</ScrollView>

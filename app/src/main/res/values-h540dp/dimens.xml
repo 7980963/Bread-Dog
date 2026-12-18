@@ -1,0 +1,5 @@
+<resources>
+    <dimen name="content_top">110dp</dimen>
+    <dimen name="brand_height">128dp</dimen>
+    <dimen name="cover_padding">14dp</dimen>
+</resources>

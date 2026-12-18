@@ -1,0 +1,131 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/sheet"
+    android:overScrollMode="ifContentScrolls">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="20dp">
+        <include layout="@layout/sheet_grip" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:paddingHorizontal="6dp"
+                android:text="@string/str_setting"
+                android:textSize="19sp"
+                android:textColor="@color/ink"
+                android:textStyle="bold" />
+            <ImageButton
+                android:id="@+id/sheet_close"
+                style="@style/SheetIcon"
+                android:contentDescription="@string/close_sheet"
+                android:src="@drawable/ic_close" />
+        </LinearLayout>
+        <TextView
+            style="@style/SettingRow"
+            android:text="@string/columns" />
+        <RadioGroup
+            android:id="@+id/columns"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/sticker_tile"
+            android:padding="3dp"
+            android:orientation="horizontal">
+            <RadioButton
+                android:id="@+id/three_columns"
+                style="@style/SettingChoice"
+                android:text="@string/three_columns" />
+            <RadioButton
+                android:id="@+id/four_columns"
+                style="@style/SettingChoice"
+                android:text="@string/four_columns" />
+            <RadioButton
+                android:id="@+id/five_columns"
+                style="@style/SettingChoice"
+                android:text="@string/five_columns" />
+        </RadioGroup>
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/show_names"
+            style="@style/SettingRow"
+            android:layout_marginTop="6dp"
+            android:text="@string/show_names" />
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/play_animations"
+            style="@style/SettingRow"
+            android:layout_marginTop="6dp"
+            android:text="@string/toggle_gif_animation" />
+        <TextView
+            style="@style/SettingRow"
+            android:text="@string/appearance" />
+        <RadioGroup
+            android:id="@+id/appearance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/sticker_tile"
+            android:padding="3dp"
+            android:orientation="horizontal">
+            <RadioButton
+                android:id="@+id/follow_system"
+                style="@style/SettingChoice"
+                android:text="@string/follow_system" />
+            <RadioButton
+                android:id="@+id/light_mode"
+                style="@style/SettingChoice"
+                android:text="@string/light_mode" />
+            <RadioButton
+                android:id="@+id/dark_mode"
+                style="@style/SettingChoice"
+                android:text="@string/dark_mode" />
+        </RadioGroup>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:padding="8dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/sticker_tile">
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/author_info"
+                android:contentDescription="@null" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:paddingHorizontal="12dp"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/ink"
+                    android:textStyle="bold"
+                    android:text="@string/author_info" />
+                <TextView
+                    android:id="@+id/iv_version"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="12sp"
+                    android:textColor="@color/subtle" />
+            </LinearLayout>
+            <ImageButton
+                android:id="@+id/footer_item_github"
+                style="@style/SheetIcon"
+                android:src="@drawable/ic_github"
+                app:tint="@color/ink"
+                android:scaleType="fitCenter"
+                android:contentDescription="@string/str_github" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

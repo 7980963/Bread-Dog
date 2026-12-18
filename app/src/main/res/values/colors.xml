@@ -1,22 +1,21 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="white">#FFFFFFFF</color>
-
-    <color name="colorPrimary">#38ACFF</color>
-    <color name="colorAccent">#e6e6e6</color>
-
-    <color name="button_selected_text_color">#FFFFFF</color>
-
-    <color name="button_selected_background_color">#72C1FF</color>
-
-    <color name="ripple_color">#008EFF</color>
+    <bool name="light_bars">true</bool>
     <color name="paper">#FFFFFF</color>
     <color name="ink">#28231F</color>
     <color name="subtle">#756E66</color>
     <color name="surface">#F8F7F4</color>
+    <color name="divider">#E9E6E0</color>
     <color name="sun">#FFDA61</color>
+    <color name="sun_ink">#35250E</color>
     <color name="cream">#FFF6D5</color>
     <color name="soft_green">#E4F8ED</color>
     <color name="soft_blue">#E9F3FF</color>
     <color name="soft_gray">#F1F4FA</color>
+    <color name="banner">#FFE28A</color>
+    <color name="header_ink">#302218</color>
+    <color name="brand">#714414</color>
+    <color name="banner_grid">#66FFF8DE</color>
+    <color name="mark">#DE873A</color>
+    <color name="touch">#24000000</color>
+    <color name="active">#955700</color>
 </resources>

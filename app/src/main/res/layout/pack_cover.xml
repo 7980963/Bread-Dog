@@ -1,0 +1,22 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="52dp"
+    android:layout_height="52dp"
+    android:layout_marginHorizontal="4dp"
+    android:focusable="true"
+    android:background="@drawable/thumbnail"
+    android:foreground="?attr/selectableItemBackground">
+    <ImageView
+        android:id="@+id/cover_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="6dp"
+        android:contentDescription="@null" />
+    <ImageView
+        android:id="@+id/check_mark"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:layout_gravity="end|bottom"
+        android:src="@drawable/ic_check"
+        android:contentDescription="@null"
+        android:visibility="gone" />
+</FrameLayout>

@@ -1,21 +1,19 @@
 package cc.doger.bread_dog;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.PopupMenu;
-import androidx.appcompat.widget.Toolbar;
 import androidx.core.view.WindowCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -23,18 +21,17 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
-public class MainActivity extends AppCompatActivity implements ButtonGenerator.ImageClickListener {
-    private static final String ANIMATE_GRID = "animateGrid";
-    private SharedPreferences preferences;
+public class MainActivity extends AppCompatActivity {
     private MainViewModel model;
-    private DrawerLayout drawer;
-    private Toolbar toolbar;
+    private StickerSettings settings;
+    private PackPicker packs;
+    private GridLayoutManager layout;
     private RecyclerView recyclerView;
     private View statusView;
     private View retryButton;
     private TextView statusText;
-    private ButtonGenerator buttons;
     private Adapter adapter;
     private StickerSheet sheet;
 
@@ -47,49 +44,30 @@ public class MainActivity extends AppCompatActivity implements ButtonGenerator.I
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        settings = new StickerSettings(this);
+        getDelegate().setLocalNightMode(settings.mode());
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         model = new ViewModelProvider(this).get(MainViewModel.class);
-        drawer = findViewById(R.id.drawer_layout);
-        toolbar = findViewById(R.id.header_toolbar);
+        packs = new PackPicker(this);
         recyclerView = findViewById(R.id.recycler_view);
         statusView = findViewById(R.id.load_view);
         statusText = findViewById(R.id.status_text);
         retryButton = findViewById(R.id.retry_button);
 
-        WindowCompat.getInsetsController(getWindow(), drawer).setAppearanceLightNavigationBars(true);
-        setSupportActionBar(toolbar);
-        ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
-                this, drawer, toolbar, R.string.open_drawer, R.string.close_drawer);
-        drawer.addDrawerListener(toggle);
-        toggle.syncState();
-        findViewById(R.id.footer_item_github).setOnClickListener(view -> {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/7980963/Bread-Dog")));
-            } catch (RuntimeException e) {
-                Toast.makeText(this, R.string.browser_unavailable, Toast.LENGTH_SHORT).show();
-            }
-        });
-        preferences = getSharedPreferences("AppSetting", MODE_PRIVATE);
-        findViewById(R.id.footer_item_setting).setOnClickListener(this::showSettings);
-        TextView version = findViewById(R.id.iv_version);
-        version.setText(getString(R.string.app_version, BuildConfig.VERSION_NAME,
-                getString(BuildConfig.DEBUG ? R.string.app_version_debug : R.string.app_version_release)));
-
+        WindowCompat.getInsetsController(getWindow(), recyclerView)
+                .setAppearanceLightNavigationBars(getResources().getBoolean(R.bool.light_bars));
+        findViewById(R.id.settings).setOnClickListener(v -> showSettings());
+        findViewById(R.id.shuffle).setOnClickListener(v -> shuffle());
+        findViewById(R.id.brand).setOnClickListener(v -> shuffle());
+        findViewById(R.id.toggle_gif).setOnClickListener(v -> setGridAnimation(!adapter.animatesGrid()));
         adapter = new Adapter(this::openPreview);
-        adapter.setAnimateGrid(preferences.getBoolean(ANIMATE_GRID, false));
-        GridLayoutManager layout = new GridLayoutManager(this, 1);
+        adapter.setLabels(settings.labels());
+        applyGridAnimation(settings.animate());
+        layout = new GridLayoutManager(this, settings.columns());
         recyclerView.setLayoutManager(layout);
         recyclerView.setAdapter(adapter);
-        recyclerView.addOnLayoutChangeListener((view, left, top, right, bottom,
-                                                oldLeft, oldTop, oldRight, oldBottom) -> {
-            int targetWidth = Math.round(88 * getResources().getDisplayMetrics().density);
-            int columns = Math.max(1, (right - left - view.getPaddingLeft() - view.getPaddingRight()) / targetWidth);
-            if (layout.getSpanCount() != columns) {
-                layout.setSpanCount(columns);
-            }
-        });
-        buttons = new ButtonGenerator(this, findViewById(R.id.buttonContainer), this);
+        recyclerView.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> updateColumns());
         model.getLoadState().observe(this, this::render);
         model.getSaveMessage().observe(this, message -> {
             if (message != null) {
@@ -100,35 +78,46 @@ public class MainActivity extends AppCompatActivity implements ButtonGenerator.I
         loadCatalog();
     }
 
-    private void showSettings(View anchor) {
-        PopupMenu settings = new PopupMenu(this, anchor);
-        settings.inflate(R.menu.menu_main);
-        settings.getMenu().findItem(R.id.action_toggle_gif_animation)
-                .setChecked(adapter.animatesGrid());
-        settings.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() != R.id.action_toggle_gif_animation) return false;
-            setGridAnimation(!item.isChecked());
-            return true;
-        });
-        settings.show();
+    StickerSheet showSettings() {
+        return settings.show(adapter);
+    }
+
+    void updateColumns() {
+        int width = recyclerView.getWidth() - recyclerView.getPaddingLeft() - recyclerView.getPaddingRight();
+        if (width <= 0) return;
+        int minWidth = Math.round(56 * getResources().getDisplayMetrics().density);
+        int count = Math.min(settings.columns(), Math.max(1, width / minWidth));
+        if (layout.getSpanCount() != count) layout.setSpanCount(count);
     }
 
     void setGridAnimation(boolean enabled) {
-        preferences.edit().putBoolean(ANIMATE_GRID, enabled).apply();
+        settings.animate(enabled);
+        applyGridAnimation(enabled);
+    }
+
+    private void applyGridAnimation(boolean enabled) {
         adapter.setAnimateGrid(enabled);
+        View toggle = findViewById(R.id.toggle_gif);
+        toggle.setSelected(enabled);
+        toggle.setContentDescription(getString(enabled ? R.string.stop_gif : R.string.toggle_gif_animation));
+    }
+
+    private void shuffle() {
+        int count = adapter.getItemCount();
+        if (count > 0) openPreview(ThreadLocalRandom.current().nextInt(count));
     }
 
     private void loadCatalog() {
         try {
-            List<String> packs = buttons.generateButtons();
+            List<String> catalog = packs.load();
             MainViewModel.LoadState current = model.getLoadState().getValue();
             if (current != null) {
                 render(current);
-            } else if (packs.isEmpty()) {
+            } else if (catalog.isEmpty()) {
                 showStatus(R.string.no_packs, false);
             } else {
                 String selected = model.getSelectedPack();
-                model.loadPack(packs.contains(selected) ? selected : packs.get(0));
+                model.loadPack(catalog.contains(selected) ? selected : catalog.get(0));
             }
         } catch (IOException e) {
             showStatus(R.string.load_failed, true);
@@ -136,18 +125,18 @@ public class MainActivity extends AppCompatActivity implements ButtonGenerator.I
         }
     }
 
-    @Override
-    public void onImageClick(String fileName) {
-        drawer.closeDrawers();
+    void onImageClick(String fileName) {
         model.loadPack(fileName);
     }
 
     private void render(MainViewModel.LoadState state) {
+        boolean changed = !adapter.files().equals(state.files);
         adapter.updateList(state.files);
-        buttons.select(state.selectedPack);
-        buttons.setEnabled(!state.loading);
-        toolbar.setTitle(state.selectedPack == null ? getString(R.string.app_name)
-                : PackFiles.packLabel(state.selectedPack));
+        if (changed) recyclerView.scrollToPosition(0);
+        packs.render(state.selectedPack, state.loading);
+        showTitle(state.selectedPack == null ? getString(R.string.app_name)
+                : PackFiles.packLabel(state.selectedPack), state.files.size());
+        canPreview(!state.files.isEmpty() && !state.loading);
         findViewById(R.id.loading_indicator).setVisibility(state.loading ? View.VISIBLE : View.INVISIBLE);
         recyclerView.setVisibility(state.files.isEmpty() ? View.GONE : View.VISIBLE);
         statusView.setVisibility(state.files.isEmpty() || state.failed ? View.VISIBLE : View.GONE);
@@ -156,7 +145,21 @@ public class MainActivity extends AppCompatActivity implements ButtonGenerator.I
         retryButton.setOnClickListener(view -> model.loadPack(state.requestedPack));
     }
 
+    private void showTitle(String title, int count) {
+        TextView heading = findViewById(R.id.pack_title);
+        SpannableString text = new SpannableString(getString(R.string.pack_count, title, count));
+        text.setSpan(new RelativeSizeSpan(.67f), title.length(), text.length(), 0);
+        text.setSpan(new ForegroundColorSpan(getColor(R.color.subtle)), title.length(), text.length(), 0);
+        heading.setText(text);
+    }
+
+    private void canPreview(boolean enabled) {
+        findViewById(R.id.brand).setEnabled(enabled);
+        findViewById(R.id.shuffle).setEnabled(enabled);
+    }
+
     private void showStatus(int message, boolean retry) {
+        canPreview(false);
         statusView.setVisibility(View.VISIBLE);
         statusText.setText(message);
         retryButton.setVisibility(retry ? View.VISIBLE : View.GONE);

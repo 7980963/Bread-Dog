@@ -1,25 +1,28 @@
-<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_margin="4dp"
+    android:background="@drawable/sticker_tile"
+    android:foreground="?attr/selectableItemBackground"
     android:orientation="vertical"
-    android:padding="4dp">
-
+    android:focusable="true"
+    android:minHeight="48dp"
+    android:paddingHorizontal="7dp"
+    android:paddingVertical="6dp">
     <cc.doger.bread_dog.SquareImageView
         android:id="@+id/item_img"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:scaleType="fitCenter"
-        android:contentDescription="@string/navigation_show" />
-
+        android:contentDescription="@null" />
     <TextView
         android:id="@+id/item_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="14sp"
-        android:textColor="?android:attr/textColorPrimary"
-        android:lines="2"
+        android:textSize="12sp"
+        android:textColor="@color/subtle"
+        android:maxLines="1"
         android:ellipsize="end"
         android:gravity="center"
-        android:padding="2dp"/>
+        android:paddingTop="2dp" />
 </LinearLayout>

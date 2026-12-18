@@ -1,9 +1,18 @@
 <resources>
+    <bool name="light_bars">false</bool>
     <color name="paper">#232221</color>
     <color name="ink">#F6EFE6</color>
     <color name="subtle">#C8C1B7</color>
     <color name="surface">#35322F</color>
+    <color name="divider">#4A453F</color>
     <color name="cream">#493B25</color>
     <color name="soft_green">#273F38</color>
     <color name="soft_blue">#263D57</color>
+    <color name="banner">#554128</color>
+    <color name="header_ink">#FFF0C6</color>
+    <color name="brand">#FCE4AC</color>
+    <color name="banner_grid">#16FFFFFF</color>
+    <color name="mark">#EEAD56</color>
+    <color name="touch">#30FFFFFF</color>
+    <color name="active">#FFDA61</color>
 </resources>

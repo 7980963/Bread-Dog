@@ -1,7 +1,11 @@
 <resources>
-    <style name="Theme.Bread_dog" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="android:statusBarColor">?attr/colorPrimary</item>
-        <item name="android:navigationBarColor">@color/white</item>
+    <style name="Theme.Bread_dog" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/sun</item>
+        <item name="colorAccent">@color/active</item>
+        <item name="android:windowBackground">@color/banner</item>
+        <item name="android:statusBarColor">@color/banner</item>
+        <item name="android:navigationBarColor">@color/paper</item>
+        <item name="android:windowLightStatusBar">@bool/light_bars</item>
+        <item name="colorControlHighlight">@color/touch</item>
     </style>
 </resources>

@@ -17,14 +17,14 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public class PreviewTest {
-    @Test public void gridImagesStaySquareAndLeaveRoomForTwoLines() {
+    @Test public void gridImagesStaySquareAndNamesFitASingleLine() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             scenario.onActivity(activity -> {
                 View item = LayoutInflater.from(activity).inflate(R.layout.navigation_item, null);
                 SquareImageView image = item.findViewById(R.id.item_img);
                 image.setImageBitmap(Bitmap.createBitmap(40, 10, Bitmap.Config.ARGB_8888));
                 TextView label = item.findViewById(R.id.item_text);
-                label.setText("A\nB");
+                label.setText("A long sticker name that should fit in a single line");
                 float density = activity.getResources().getDisplayMetrics().density;
                 for (int dp : new int[]{84, 160}) {
                     int width = Math.round(dp * density);
@@ -35,7 +35,8 @@ public class PreviewTest {
                     assertEquals(image.getWidth(), image.getHeight());
                     assertTrue(label.getTop() >= image.getBottom());
                     assertTrue(label.getBottom() <= item.getHeight());
-                    assertEquals(2, label.getLineCount());
+                    assertEquals(1, label.getLineCount());
+                    assertTrue(label.getLayout().getEllipsisCount(0) > 0);
                 }
             });
         }
