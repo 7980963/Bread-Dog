@@ -3,6 +3,7 @@ package cc.doger.bread_dog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Parcelable;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
@@ -10,6 +11,7 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
@@ -23,7 +25,15 @@ import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
+import cc.doger.bread_dog.StickerLibrary.Page;
+
 public class MainActivity extends AppCompatActivity {
+    private final OnBackPressedCallback backToPack = new OnBackPressedCallback(false) {
+        @Override public void handleOnBackPressed() {
+            switchTo(Page.PACK);
+        }
+    };
+    private Parcelable packPosition;
     private MainViewModel model;
     private StickerSettings settings;
     private PackPicker packs;
@@ -61,14 +71,27 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.shuffle).setOnClickListener(v -> shuffle());
         findViewById(R.id.brand).setOnClickListener(v -> shuffle());
         findViewById(R.id.toggle_gif).setOnClickListener(v -> setGridAnimation(!adapter.animatesGrid()));
-        adapter = new Adapter(this::openPreview);
+        getOnBackPressedDispatcher().addCallback(this, backToPack);
+        findViewById(R.id.tab_pack).setOnClickListener(v -> switchTo(Page.PACK));
+        findViewById(R.id.tab_favorites).setOnClickListener(v -> switchTo(Page.FAVORITES));
+        findViewById(R.id.tab_recent).setOnClickListener(v -> switchTo(Page.RECENT));
+        adapter = new Adapter(this::openPreview, model.library, this::longPress);
         adapter.setLabels(settings.labels());
         applyGridAnimation(settings.animate());
         layout = new GridLayoutManager(this, settings.columns());
         recyclerView.setLayoutManager(layout);
         recyclerView.setAdapter(adapter);
         recyclerView.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> updateColumns());
-        model.getLoadState().observe(this, this::render);
+        updateTabs();
+        model.getLoadState().observe(this, state -> {
+            if (model.page() == Page.PACK) render(state);
+        });
+        model.getSelection().observe(this, state -> {
+            updateTabs();
+            MainViewModel.LoadState current = model.displayed();
+            if (current == null) loadCatalog();
+            else render(current);
+        });
         model.getSaveMessage().observe(this, message -> {
             if (message != null) {
                 Toast.makeText(this, message, Toast.LENGTH_LONG).show();
@@ -112,7 +135,7 @@ public class MainActivity extends AppCompatActivity {
             List<String> catalog = packs.load();
             MainViewModel.LoadState current = model.getLoadState().getValue();
             if (current != null) {
-                render(current);
+                if (model.page() == Page.PACK) render(current);
             } else if (catalog.isEmpty()) {
                 showStatus(R.string.no_packs, false);
             } else {
@@ -129,20 +152,54 @@ public class MainActivity extends AppCompatActivity {
         model.loadPack(fileName);
     }
 
+    private void switchTo(Page page) {
+        if (page == model.page()) {
+            recyclerView.scrollToPosition(0);
+            return;
+        }
+        if (model.page() == Page.PACK) packPosition = layout.onSaveInstanceState();
+        model.showPage(page);
+        if (page == Page.PACK && packPosition != null) {
+            layout.onRestoreInstanceState(packPosition);
+            packPosition = null;
+        }
+    }
+
+    private void updateTabs() {
+        Page page = model.page();
+        backToPack.setEnabled(page != Page.PACK);
+        findViewById(R.id.pack_rail).setVisibility(page == Page.PACK ? View.VISIBLE : View.GONE);
+        findViewById(R.id.tab_pack).setSelected(page == Page.PACK);
+        findViewById(R.id.tab_favorites).setSelected(page == Page.FAVORITES);
+        findViewById(R.id.tab_recent).setSelected(page == Page.RECENT);
+    }
+
     private void render(MainViewModel.LoadState state) {
-        boolean changed = !adapter.files().equals(state.files);
+        Page page = model.page();
+        boolean reset = !adapter.files().isEmpty() && !adapter.files().equals(state.files);
         adapter.updateList(state.files);
-        if (changed) recyclerView.scrollToPosition(0);
-        packs.render(state.selectedPack, state.loading);
-        showTitle(state.selectedPack == null ? getString(R.string.app_name)
-                : PackFiles.packLabel(state.selectedPack), state.files.size());
+        if (reset) recyclerView.scrollToPosition(0);
+        String title;
+        int message = R.string.loading_text;
+        if (page == Page.PACK) {
+            packs.render(state.selectedPack, state.loading);
+            title = state.selectedPack == null ? getString(R.string.app_name)
+                    : PackFiles.packLabel(state.selectedPack);
+        } else {
+            title = getString(page == Page.FAVORITES ? R.string.favorites : R.string.recent);
+            if (!state.loading) message = page == Page.FAVORITES ? R.string.no_favorites : R.string.no_recent;
+        }
+        showTitle(title, state.files.size());
         canPreview(!state.files.isEmpty() && !state.loading);
         findViewById(R.id.loading_indicator).setVisibility(state.loading ? View.VISIBLE : View.INVISIBLE);
         recyclerView.setVisibility(state.files.isEmpty() ? View.GONE : View.VISIBLE);
         statusView.setVisibility(state.files.isEmpty() || state.failed ? View.VISIBLE : View.GONE);
-        statusText.setText(state.failed ? state.errorMessage : R.string.loading_text);
+        statusText.setText(state.failed ? state.errorMessage : message);
         retryButton.setVisibility(state.failed ? View.VISIBLE : View.GONE);
-        retryButton.setOnClickListener(view -> model.loadPack(state.requestedPack));
+        retryButton.setOnClickListener(view -> {
+            if (page == Page.PACK) model.loadPack(state.requestedPack);
+            else model.showPage(page);
+        });
     }
 
     private void showTitle(String title, int count) {
@@ -172,10 +229,31 @@ public class MainActivity extends AppCompatActivity {
         sheet.show();
     }
 
+    private void longPress(File file) {
+        if (model.displayed() == null || model.displayed().loading) return;
+        boolean saved = toggleFavorite(file);
+        Toast.makeText(this, saved ? R.string.saved_to_favorites : R.string.removed_from_favorites,
+                Toast.LENGTH_SHORT).show();
+        if (model.page() == Page.FAVORITES) model.showPage(Page.FAVORITES);
+    }
+
+    boolean toggleFavorite(File file) {
+        boolean saved = model.library.toggle(file);
+        adapter.favoriteChanged(file);
+        return saved;
+    }
+
+    void previewClosed(boolean changed) {
+        if (isFinishing() || isDestroyed()) return;
+        if (model.page() == Page.RECENT || (changed && model.page() == Page.FAVORITES)) {
+            model.showPage(model.page());
+        }
+    }
+
     void openPreview(int position) {
-        MainViewModel.LoadState state = model.getLoadState().getValue();
+        MainViewModel.LoadState state = model.displayed();
         if (state == null || state.loading || position < 0 || position >= adapter.getItemCount()) return;
-        new StickerPreview(this, adapter.files(), state.selectedPack, position);
+        new StickerPreview(this, adapter.files(), model.library, position);
     }
 
     @Override protected void onDestroy() {

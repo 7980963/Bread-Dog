@@ -81,17 +81,29 @@
                     android:contentDescription="@string/next_sticker" />
             </FrameLayout>
 
-            <TextView
-                android:id="@+id/dialog_text"
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="56dp"
-                android:paddingHorizontal="14dp"
-                android:gravity="center"
-                android:accessibilityLiveRegion="polite"
-                android:textColor="@color/ink"
-                android:textStyle="bold"
-                android:textSize="16sp" />
+                android:minHeight="56dp">
+                <TextView
+                    android:id="@+id/dialog_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="50dp"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:accessibilityLiveRegion="polite"
+                    android:textColor="@color/ink"
+                    android:textStyle="bold"
+                    android:textSize="16sp" />
+                <ImageButton
+                    android:id="@+id/favorite"
+                    style="@style/SheetIcon"
+                    android:layout_gravity="center_vertical|end"
+                    android:layout_marginEnd="4dp"
+                    android:contentDescription="@string/add_favorite"
+                    android:src="@drawable/favorite_icon" />
+            </FrameLayout>
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView

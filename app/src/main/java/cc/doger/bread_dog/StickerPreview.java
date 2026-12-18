@@ -19,18 +19,27 @@ import java.util.List;
 final class StickerPreview {
     private final MainActivity activity;
     private final List<File> files;
+    private final StickerLibrary library;
+    private final View favorite;
+    private boolean changed;
     private final StickerSheet sheet;
     private final RecyclerView strip;
     private final ImageView image;
     private final LinearLayoutManager layout;
     private int position = RecyclerView.NO_POSITION;
 
-    StickerPreview(MainActivity activity, List<File> files, String pack, int initial) {
+    StickerPreview(MainActivity activity, List<File> files, StickerLibrary library, int initial) {
         this.activity = activity;
         this.files = files;
         sheet = new StickerSheet(activity, R.layout.navigation_dialog);
-        TextView title = sheet.findViewById(R.id.preview_pack);
-        title.setText(PackFiles.packLabel(pack));
+        this.library = library;
+        favorite = sheet.findViewById(R.id.favorite);
+        favorite.setOnClickListener(v -> {
+            File file = files.get(position);
+            changed = true;
+            activity.toggleFavorite(file);
+            showFavorite(file);
+        });
         image = sheet.findViewById(R.id.dialog_img);
         sheet.onSwipe(image, offset -> select(position + offset));
         strip = sheet.findViewById(R.id.preview_strip);
@@ -62,16 +71,26 @@ final class StickerPreview {
         sheet.setOnDismissListener(ignored -> {
             Glide.with(activity.getApplicationContext()).clear(image);
             strip.setAdapter(null);
+            activity.previewClosed(changed);
         });
         activity.showSheet(sheet);
         select(initial);
     }
 
+    private void showFavorite(File file) {
+        boolean saved = library.isFavorite(file);
+        favorite.setSelected(saved);
+        favorite.setContentDescription(activity.getString(saved ? R.string.remove_favorite : R.string.add_favorite));
+    }
 
     private void select(int index) {
         int previous = position;
         position = Math.floorMod(index, files.size());
         File file = files.get(position);
+        library.viewed(file);
+        showFavorite(file);
+        TextView title = sheet.findViewById(R.id.preview_pack);
+        title.setText(PackFiles.packLabel(StickerList.pack(StickerList.key(file))));
         TextView count = sheet.findViewById(R.id.preview_position);
         count.setText(activity.getString(R.string.preview_position, position + 1, files.size()));
         TextView label = sheet.findViewById(R.id.dialog_text);

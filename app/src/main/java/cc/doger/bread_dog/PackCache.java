@@ -3,6 +3,7 @@ package cc.doger.bread_dog;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -13,14 +14,19 @@ import java.util.concurrent.TimeUnit;
 /** Cleanup runs inside the repository's serialized load, never on the UI thread. */
 final class PackCache {
     static final long BUDGET = 512L * 1024 * 1024;
-    private static final Map<Object, File> active = new WeakHashMap<>();
+    private static final Map<Object, List<File>> active = new WeakHashMap<>();
     private static final Map<File, Long> shared = new HashMap<>();
 
     private PackCache() {}
 
     static synchronized void hold(Object owner, File image) {
         if (image == null) active.remove(owner);
-        else active.put(owner, image);
+        else active.put(owner, Collections.singletonList(image));
+    }
+
+    static synchronized void holdSelection(Object owner, List<File> files) {
+        if (files.isEmpty()) active.remove(owner);
+        else active.put(owner, files);
     }
 
     static synchronized void shared(File image) {
@@ -30,8 +36,10 @@ final class PackCache {
     private static synchronized boolean inUse(File folder) {
         long now = System.currentTimeMillis();
         shared.values().removeIf(expiry -> expiry <= now);
-        for (File image : active.values()) {
-            if (image.toPath().startsWith(folder.toPath())) return true;
+        for (List<File> files : active.values()) {
+            for (File image : files) {
+                if (image.toPath().startsWith(folder.toPath())) return true;
+            }
         }
         for (File image : shared.keySet()) {
             if (image.toPath().startsWith(folder.toPath())) return true;
@@ -64,6 +72,11 @@ final class PackCache {
             total += PackIndex.size(pack);
             if (!current.equals(pack)) candidates.add(pack);
         }
+        File picked = new File(root, StickerSelection.DIRECTORY);
+        if (picked.isDirectory()) {
+            long bytes = bytesIn(picked);
+            if (total + bytes > maxBytes && !evict(picked)) total += bytes;
+        }
         if (total <= maxBytes) return;
         candidates.sort(Comparator.comparingLong(File::lastModified));
         for (File pack : candidates) {
@@ -71,6 +84,17 @@ final class PackCache {
             if (evict(pack)) total -= size;
             if (total <= maxBytes) break;
         }
+    }
+
+    private static long bytesIn(File folder) {
+        long bytes = 0;
+        File[] contents = folder.listFiles();
+        if (contents != null) {
+            for (File child : contents) {
+                bytes += child.isDirectory() ? bytesIn(child) : child.length();
+            }
+        }
+        return bytes;
     }
 
     private static boolean evict(File folder) {

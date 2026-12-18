@@ -17,8 +17,7 @@ final class EmoticonRepository {
         this.context = context.getApplicationContext();
     }
 
-    // Publish only complete packs; existing files remain valid for shares and pending exports.
-    private synchronized static List<File> load(Context context, String assetName) throws IOException {
+    private static File cacheRoot(Context context) throws IOException {
         long installedAt;
         try {
             installedAt = context.getPackageManager().getPackageInfo(context.getPackageName(), 0).lastUpdateTime;
@@ -28,6 +27,28 @@ final class EmoticonRepository {
         File root = new File(context.getCacheDir(), "img/" + BuildConfig.VERSION_CODE + "-" + installedAt);
         PackFiles.ensureDirectory(root);
         PackCache.clearObsolete(root);
+        return root;
+    }
+
+    List<File> selection(List<String> keys) throws IOException {
+        synchronized (EmoticonRepository.class) {
+            File root = cacheRoot(context);
+            List<String> packs = PackFiles.packs(context.getAssets().list(""));
+            return StickerSelection.load(root, packs, keys, new StickerSelection.Archives() {
+                @Override public InputStream open(String name) throws IOException {
+                    return context.getAssets().open(name);
+                }
+
+                @Override public long budget() throws IOException {
+                    return PackFiles.extractionBudget(new StatFs(root.getPath()).getAvailableBytes());
+                }
+            });
+        }
+    }
+
+    // Publish only complete packs; existing files remain valid for shares and pending exports.
+    private static synchronized List<File> load(Context context, String assetName) throws IOException {
+        File root = cacheRoot(context);
         File destination = new File(root, assetName);
         if (!destination.getCanonicalPath().startsWith(root.getCanonicalPath() + File.separator)) {
             throw new IOException("Invalid pack name");

@@ -4,6 +4,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginTop="@dimen/content_top"
+        android:layout_marginBottom="@dimen/nav_height"
         android:background="@drawable/sheet"
         android:orientation="vertical">
 
@@ -45,6 +46,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
             android:paddingStart="19dp"
             android:paddingEnd="10dp"
             android:gravity="center_vertical"
@@ -89,13 +91,6 @@
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:text="@string/gif" />
-            <ImageButton
-                android:id="@+id/settings"
-                style="@style/SheetIcon"
-                android:src="@drawable/ic_setting"
-                android:scaleType="fitCenter"
-                app:tint="@color/ink"
-                android:contentDescription="@string/str_setting" />
         </LinearLayout>
 
         <ProgressBar
@@ -154,4 +149,33 @@
         android:layout_height="@dimen/brand_height"
         android:focusable="true"
         android:contentDescription="@string/brand_hint" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/nav_height"
+        android:layout_gravity="bottom"
+        android:paddingHorizontal="8dp"
+        android:background="@drawable/nav_bar"
+        android:orientation="horizontal">
+        <cc.doger.bread_dog.StickerTab
+            android:id="@+id/tab_pack"
+            style="@style/Tab"
+            android:text="@string/stickers"
+            app:drawableTopCompat="@drawable/ic_sticker" />
+        <cc.doger.bread_dog.StickerTab
+            android:id="@+id/tab_favorites"
+            style="@style/Tab"
+            android:text="@string/favorites"
+            app:drawableTopCompat="@drawable/ic_heart" />
+        <cc.doger.bread_dog.StickerTab
+            android:id="@+id/tab_recent"
+            style="@style/Tab"
+            android:text="@string/recent"
+            app:drawableTopCompat="@drawable/ic_recent" />
+        <cc.doger.bread_dog.StickerTab
+            android:id="@+id/settings"
+            style="@style/Tab"
+            android:text="@string/str_setting"
+            app:drawableTopCompat="@drawable/ic_setting" />
+    </LinearLayout>
 </merge>

@@ -15,6 +15,7 @@ import java.text.Collator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
@@ -97,7 +98,7 @@ final class PackFiles {
         }
     }
 
-    private static boolean isImage(String name) {
+    static boolean isImage(String name) {
         String lower = name.toLowerCase(Locale.ROOT);
         return lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg")
                 || lower.endsWith(".gif") || lower.endsWith(".webp") || lower.endsWith(".bmp");
@@ -140,12 +141,20 @@ final class PackFiles {
     }
 
     static void extract(InputStream input, File directory, long byteLimit) throws IOException {
+        extract(input, directory, byteLimit, null);
+    }
+
+    static void extract(InputStream input, File directory, long byteLimit, Set<String> wanted)
+            throws IOException {
+        // Even discarded entries must respect the archive limit; only written bytes use disk.
         try (ZipInputStream zip = new ZipInputStream(new BufferedInputStream(input, BUFFER_SIZE),
                 StandardCharsets.ISO_8859_1)) {
             ensureDirectory(directory);
             String root = directory.getCanonicalPath() + File.separator;
             byte[] buffer = new byte[BUFFER_SIZE];
             long total = 0;
+            long written = 0;
+            int remaining = wanted == null ? -1 : wanted.size();
             int entries = 0;
             ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
@@ -165,22 +174,29 @@ final class PackFiles {
                 }
                 if (entry.isDirectory()) {
                     if (zip.read() != -1) throw new IOException("Unexpected data in directory: " + name);
-                    ensureDirectory(target);
+                    if (wanted == null) ensureDirectory(target);
                     continue;
                 }
+                boolean keep = wanted == null || wanted.contains(name);
                 if (entry.getSize() > 0) {
-                    checkSize(total + entry.getSize(), byteLimit);
+                    checkSize(total + entry.getSize(), MAX_BYTES);
+                    if (keep) checkSize(written + entry.getSize(), byteLimit);
                 }
-                ensureDirectory(target.getParentFile());
-                try (OutputStream output = new FileOutputStream(target)) {
+                if (keep) ensureDirectory(target.getParentFile());
+                try (OutputStream output = keep ? new FileOutputStream(target) : null) {
                     int count;
                     while ((count = zip.read(buffer)) != -1) {
                         checkInterrupted();
                         total += count;
-                        checkSize(total, byteLimit);
-                        output.write(buffer, 0, count);
+                        checkSize(total, MAX_BYTES);
+                        if (output != null) {
+                            written += count;
+                            checkSize(written, byteLimit);
+                            output.write(buffer, 0, count);
+                        }
                     }
                 }
+                if (keep && wanted != null && --remaining == 0) break;
             }
             if (entries == 0) {
                 throw new IOException("Empty or invalid archive");

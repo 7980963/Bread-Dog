@@ -40,4 +40,15 @@
     <string name="previous_sticker">上一张</string>
     <string name="next_sticker">下一张</string>
     <string name="preview_position">%1$d / %2$d</string>
+    <string name="stickers">表情</string>
+    <string name="favorites">收藏</string>
+    <string name="recent">最近</string>
+    <string name="add_favorite">添加到收藏</string>
+    <string name="remove_favorite">取消收藏</string>
+    <string name="saved_label">%1$s，已收藏，长按取消收藏</string>
+    <string name="unsaved_label">%1$s，长按收藏</string>
+    <string name="saved_to_favorites">已收藏</string>
+    <string name="removed_from_favorites">已取消收藏</string>
+    <string name="no_favorites">长按表情，或轻点预览里的爱心，\n就能在这里找到它。</string>
+    <string name="no_recent">打开一张表情试试，\n最近看过的 32 张会留在这里。</string>
 </resources>

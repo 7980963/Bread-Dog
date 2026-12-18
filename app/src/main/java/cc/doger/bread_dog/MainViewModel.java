@@ -18,6 +18,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+import cc.doger.bread_dog.StickerLibrary.Page;
 
 public class MainViewModel extends AndroidViewModel {
     private static final String SELECTED_PACK = "selectedPack";
@@ -30,6 +33,10 @@ public class MainViewModel extends AndroidViewModel {
     private final MutableLiveData<LoadState> loadState = new MutableLiveData<>();
     private final MutableLiveData<Integer> saveMessage = new MutableLiveData<>();
     private volatile boolean cleared;
+    final StickerLibrary library;
+    private final MutableLiveData<LoadState> selection = new MutableLiveData<>();
+    private Future<?> readingSelection;
+    private Page page = Page.PACK;
     private final Object pendingOwner = new Object();
 
     public MainViewModel(@NonNull Application application, SavedStateHandle savedState) {
@@ -41,6 +48,7 @@ public class MainViewModel extends AndroidViewModel {
         this.exports = exports;
         this.savedState = savedState;
         repository = new EmoticonRepository(application);
+        library = new StickerLibrary(application);
         String pending = savedState.get(PENDING_EXPORT);
         if (pending != null) PackCache.hold(pendingOwner, new File(pending));
     }
@@ -92,6 +100,60 @@ public class MainViewModel extends AndroidViewModel {
         });
     }
 
+    Page page() {
+        return page;
+    }
+
+    LiveData<LoadState> getSelection() {
+        return selection;
+    }
+
+    LoadState displayed() {
+        return page == Page.PACK ? loadState.getValue() : selection.getValue();
+    }
+
+    void showPage(Page requested) {
+        if (readingSelection != null) readingSelection.cancel(true);
+        boolean refresh = page == requested;
+        page = requested;
+        if (!refresh) PackCache.hold(selection, null);
+        if (page == Page.PACK) {
+            selection.setValue(null);
+            return;
+        }
+
+        List<String> keys = library.keys(page);
+        if (keys.isEmpty()) {
+            PackCache.hold(selection, null);
+            selection.setValue(new LoadState(Collections.emptyList(), null, null, false, 0));
+            return;
+        }
+        List<File> old = refresh && selection.getValue() != null
+                ? selection.getValue().files : Collections.emptyList();
+        LoadState request = new LoadState(old, null, null, true, 0);
+        selection.setValue(request);
+        readingSelection = executor.submit(() -> {
+            try {
+                List<File> files = Collections.unmodifiableList(repository.selection(keys));
+                mainThread.post(() -> {
+                    // Another tab or refresh may supersede a completed read before delivery.
+                    if (cleared || selection.getValue() != request) return;
+                    PackCache.holdSelection(selection, files);
+                    selection.setValue(new LoadState(files, null, null, false, 0));
+                });
+            } catch (IOException | RuntimeException e) {
+                if (Thread.currentThread().isInterrupted()) return;
+                Log.e("BreadDog", "Cannot load selection", e);
+                mainThread.post(() -> {
+                    if (cleared || selection.getValue() != request) return;
+                    int message = e instanceof PackFiles.StorageFullException
+                            ? R.string.storage_full : R.string.load_failed;
+                    selection.setValue(new LoadState(old, null, null, false, message));
+                });
+            }
+        });
+    }
+
     void beginExport(File source) {
         PackCache.hold(pendingOwner, source);
         savedState.set(PENDING_EXPORT, source.getAbsolutePath());
@@ -132,6 +194,7 @@ public class MainViewModel extends AndroidViewModel {
     protected void onCleared() {
         cleared = true;
         PackCache.hold(this, null);
+        PackCache.hold(selection, null);
         PackCache.hold(pendingOwner, null);
         executor.shutdownNow();
         // An accepted save owns its destination even when the Activity finishes.

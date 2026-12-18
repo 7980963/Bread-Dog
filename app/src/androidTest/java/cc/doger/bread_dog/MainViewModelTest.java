@@ -191,7 +191,8 @@ public class MainViewModelTest {
 
     @Test public void gridUsesRangeEventsOnlyWhenImagesChange() {
         onMain(() -> {
-            Adapter adapter = new Adapter(file -> {});
+            Adapter adapter = new Adapter(index -> {},
+                    new StickerLibrary(ApplicationProvider.getApplicationContext()), file -> {});
             StringBuilder updates = new StringBuilder();
             adapter.registerAdapterDataObserver(new androidx.recyclerview.widget.RecyclerView.AdapterDataObserver() {
                 @Override public void onChanged() { fail("Unexpected full refresh"); }

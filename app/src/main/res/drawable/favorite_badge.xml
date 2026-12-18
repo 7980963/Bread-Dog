@@ -1,0 +1,9 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="18dp" android:height="18dp" android:gravity="end|top">
+        <shape android:shape="oval">
+            <solid android:color="@color/paper" />
+        </shape>
+    </item>
+    <item android:width="14dp" android:height="14dp" android:gravity="end|top"
+        android:end="2dp" android:top="2dp" android:drawable="@drawable/ic_saved" />
+</layer-list>
