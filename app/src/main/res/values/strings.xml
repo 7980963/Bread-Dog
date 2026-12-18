@@ -24,4 +24,8 @@
     <string name="str_save">保存</string>
     <string name="author_info">By 7980963</string>
     <string name="toggle_gif_animation">在列表中播放动图</string>
+    <string name="close_sheet">关闭</string>
+    <string name="previous_sticker">上一张</string>
+    <string name="next_sticker">下一张</string>
+    <string name="preview_position">%1$d / %2$d</string>
 </resources>

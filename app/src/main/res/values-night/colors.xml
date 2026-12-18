@@ -1,0 +1,9 @@
+<resources>
+    <color name="paper">#232221</color>
+    <color name="ink">#F6EFE6</color>
+    <color name="subtle">#C8C1B7</color>
+    <color name="surface">#35322F</color>
+    <color name="cream">#493B25</color>
+    <color name="soft_green">#273F38</color>
+    <color name="soft_blue">#263D57</color>
+</resources>

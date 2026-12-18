@@ -2,6 +2,7 @@ package cc.doger.bread_dog;
 
 import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ScrollView;
@@ -56,7 +57,8 @@ public class PreviewTest {
                 for (int id : actions) {
                     PreviewButton action = view.findViewById(id);
                     assertTrue(action.getText().length() > 0);
-                    Drawable icon = action.getCompoundDrawables()[1];
+                    LayerDrawable button = (LayerDrawable) action.getCompoundDrawables()[1];
+                    Drawable icon = button.getDrawable(1);
                     assertNotNull(icon);
                     assertEquals(Math.round(24 * density), icon.getBounds().width());
                     assertEquals(Math.round(24 * density), icon.getBounds().height());

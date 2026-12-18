@@ -1,0 +1,10 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape>
+            <solid android:color="@color/cream" />
+            <corners android:radius="13dp" />
+            <stroke android:width="2dp" android:color="@color/sun" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/sticker_tile" />
+</selector>

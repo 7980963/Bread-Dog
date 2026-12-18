@@ -36,6 +36,7 @@ public class MainActivity extends AppCompatActivity implements ButtonGenerator.I
     private TextView statusText;
     private ButtonGenerator buttons;
     private Adapter adapter;
+    private StickerSheet sheet;
 
     private final ActivityResultLauncher<Intent> saveDocument = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -75,7 +76,7 @@ public class MainActivity extends AppCompatActivity implements ButtonGenerator.I
         version.setText(getString(R.string.app_version, BuildConfig.VERSION_NAME,
                 getString(BuildConfig.DEBUG ? R.string.app_version_debug : R.string.app_version_release)));
 
-        adapter = new Adapter(this::saveImage);
+        adapter = new Adapter(this::openPreview);
         adapter.setAnimateGrid(preferences.getBoolean(ANIMATE_GRID, false));
         GridLayoutManager layout = new GridLayoutManager(this, 1);
         recyclerView.setLayoutManager(layout);
@@ -162,7 +163,24 @@ public class MainActivity extends AppCompatActivity implements ButtonGenerator.I
         findViewById(R.id.loading_indicator).setVisibility(View.INVISIBLE);
     }
 
-    private void saveImage(File file) {
+    void showSheet(StickerSheet next) {
+        if (sheet != null) sheet.dismiss();
+        sheet = next;
+        sheet.show();
+    }
+
+    void openPreview(int position) {
+        MainViewModel.LoadState state = model.getLoadState().getValue();
+        if (state == null || state.loading || position < 0 || position >= adapter.getItemCount()) return;
+        new StickerPreview(this, adapter.files(), state.selectedPack, position);
+    }
+
+    @Override protected void onDestroy() {
+        if (sheet != null) sheet.dismiss();
+        super.onDestroy();
+    }
+
+    void saveImage(File file) {
         try {
             Intent intent = Utils.createDocumentIntent(this, file);
             model.beginExport(file);

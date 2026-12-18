@@ -1,6 +1,5 @@
 package cc.doger.bread_dog;
 
-import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,7 +7,6 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
@@ -17,10 +15,11 @@ import com.bumptech.glide.RequestManager;
 import java.io.File;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.IntConsumer;
 
 public class Adapter extends RecyclerView.Adapter<Adapter.ViewHolder> {
     private List<File> files = Collections.emptyList();
-    private final SaveListener saveListener;
+    private final IntConsumer open;
     private boolean animateGrid;
 
     boolean animatesGrid() {
@@ -33,8 +32,8 @@ public class Adapter extends RecyclerView.Adapter<Adapter.ViewHolder> {
         notifyItemRangeChanged(0, getItemCount());
     }
 
-    public Adapter(SaveListener saveListener) {
-        this.saveListener = saveListener;
+    public Adapter(IntConsumer open) {
+        this.open = open;
         setStateRestorationPolicy(StateRestorationPolicy.PREVENT_WHEN_EMPTY);
     }
 
@@ -57,34 +56,13 @@ public class Adapter extends RecyclerView.Adapter<Adapter.ViewHolder> {
         view.setOnClickListener(clicked -> {
             int position = holder.getBindingAdapterPosition();
             if (position != RecyclerView.NO_POSITION) {
-                showImage(clicked.getContext(), files.get(position));
+                open.accept(position);
             }
         });
         return holder;
     }
 
-    private void showImage(Context context, File file) {
-        View root = LayoutInflater.from(context).inflate(R.layout.navigation_dialog, null);
-        TextView title = root.findViewById(R.id.dialog_text);
-        ImageView image = root.findViewById(R.id.dialog_img);
-        AlertDialog dialog = new AlertDialog.Builder(context).setView(root).create();
-        int[] ids = {R.id.dialog_share, R.id.dialog_qq, R.id.dialog_wechat, R.id.dialog_tim};
-        for (int type = 0; type < ids.length; type++) {
-            final int shareType = type;
-            root.findViewById(ids[type]).setOnClickListener(view -> {
-                dialog.dismiss();
-                Utils.share(context, file, shareType);
-            });
-        }
-        root.findViewById(R.id.dialog_save).setOnClickListener(view -> {
-            dialog.dismiss();
-            saveListener.onSave(file);
-        });
-        title.setText(PackFiles.imageLabel(file));
-        Glide.with(image).load(file).error(R.mipmap.ic_launcher).into(image);
-        dialog.setOnDismissListener(ignored -> Glide.with(context.getApplicationContext()).clear(image));
-        dialog.show();
-    }
+    List<File> files() { return files; }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
@@ -115,9 +93,5 @@ public class Adapter extends RecyclerView.Adapter<Adapter.ViewHolder> {
         files = newFiles;
         if (oldSize > 0) notifyItemRangeRemoved(0, oldSize);
         if (!files.isEmpty()) notifyItemRangeInserted(0, files.size());
-    }
-
-    public interface SaveListener {
-        void onSave(File file);
     }
 }
